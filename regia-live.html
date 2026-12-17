@@ -20,7 +20,8 @@
 <style>
 :root{
   --bg:#0a2e18;
-  --panel:rgba(12,56,31,.78);
+  --panel:#114227;
+  --fondo:#0a2e18;
   --key:#1a4f33;
   --key-h:#235f3d;
   --line:#2f7a4c;
@@ -48,299 +49,304 @@ button:disabled{cursor:not-allowed}
 .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .muted{color:var(--muted)}
 
-/* ---------- Sfondo: campo da gioco con velo verde bosco ---------- */
-.sfondo{position:fixed;inset:-6%;z-index:-1;pointer-events:none;
+/* ---------- Sfondo: il campo visto dall'alto, fermo e scuro ---------- */
+.sfondo{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(55% 40% at 18% 0%,rgba(150,240,150,.22),transparent 70%),
-    radial-gradient(55% 40% at 85% 6%,rgba(255,255,255,.12),transparent 70%),
-    repeating-linear-gradient(90deg,#17603a 0 110px,#125332 110px 220px);
-  animation:drift 40s ease-in-out infinite alternate}
-.sfondo::before{content:"";position:absolute;inset:0;z-index:1;
-  background:
-    radial-gradient(circle at 50% 52%,transparent 0 150px,rgba(255,255,255,.10) 151px 154px,transparent 155px),
-    linear-gradient(90deg,transparent calc(50% - 2px),rgba(255,255,255,.10) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px))}
-.sfondo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,50,26,.82),rgba(5,42,22,.9))}
-@keyframes drift{from{transform:scale(1.03) translate(-1%,-1%)}to{transform:scale(1.09) translate(1.5%,1%)}}
+    radial-gradient(circle at 50% 100%,transparent 0 239px,rgba(242,239,227,.07) 240px 243px,transparent 244px),
+    repeating-linear-gradient(90deg,#0b331b 0 130px,#0a2e18 130px 260px)}
 
 /* ---------- Pulsanti ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:16px;border:1px solid var(--line);background:var(--key);color:var(--chalk);font:600 1rem/1.1 var(--body);text-decoration:none;transition:background .2s,transform .12s,opacity .2s;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 18px;border-radius:14px;border:0;background:var(--key);color:var(--chalk);font:600 1.05rem/1.1 var(--body);text-decoration:none;transition:background .2s,transform .12s,opacity .2s;white-space:nowrap}
 .btn:hover{background:var(--key-h)}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.45;transform:none}
-.btn svg{width:22px;height:22px;flex:none}
-.btn.verde{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700}
+.btn svg{width:24px;height:24px;flex:none}
+.btn.verde{background:var(--green);color:var(--on-green);font-weight:700}
 .btn.verde:hover{background:var(--green-h)}
-.btn.chiaro{background:var(--chalk);border-color:var(--chalk);color:var(--on-green);font-weight:700}
-.btn.ghost{background:rgba(9,48,27,.4)}
-.btn.rosso{background:rgba(255,122,105,.16);border-color:rgba(255,122,105,.6);color:#ffd3cc}
-.btn.piccolo{min-height:42px;padding:0 14px;font-size:.95rem;border-radius:12px}
-.btn.icona{width:48px;padding:0}
+.btn.chiaro{background:var(--chalk);color:var(--on-green);font-weight:700}
+.btn.ambra{background:var(--amber);color:#2f2200;font-weight:700}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.rosso{background:rgba(255,122,105,.16);color:#ffd3cc}
+.btn.piccolo{min-height:44px;padding:0 14px;font-size:.95rem;border-radius:12px}
+.btn.icona{width:52px;padding:0}
+.btn.piccolo.icona{width:44px}
 .btn.largo{width:100%}
-.cta{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:92px;padding:10px 24px;border:0;border-radius:24px;background:var(--green);color:var(--on-green);font:900 clamp(1.7rem,4vw,2.6rem)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;animation:beat 2.4s ease-in-out infinite;transition:transform .12s,background .2s}
+.cta{display:flex;align-items:center;justify-content:center;gap:14px;flex:1;min-height:78px;padding:8px 24px;border:0;border-radius:18px;background:var(--green);color:var(--on-green);font:900 clamp(1.6rem,3.4vw,2.2rem)/1 var(--display);letter-spacing:.02em;box-shadow:0 5px 0 #2f9a2a;transition:transform .1s,box-shadow .1s,background .2s}
 .cta:hover{background:var(--green-h)}
-.cta:active{transform:scale(.97)}
-.cta::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:shine 3.6s ease-in-out infinite}
-.cta:disabled{opacity:.4;animation:none}
-.cta:disabled::after{display:none}
-.cta svg{width:38px;height:38px;flex:none}
-.cta.secondaria{background:var(--chalk);animation:none;min-height:76px;font-size:clamp(1.4rem,3vw,2rem)}
-@keyframes beat{0%,100%{box-shadow:0 0 0 0 rgba(88,224,78,.45),0 10px 26px rgba(0,0,0,.3)}50%{box-shadow:0 0 0 16px rgba(88,224,78,0),0 10px 26px rgba(0,0,0,.3)}}
-@keyframes shine{0%,55%{left:-40%}100%{left:130%}}
+.cta:active{transform:translateY(4px);box-shadow:0 1px 0 #2f9a2a}
+.cta:disabled{opacity:.4}
+.cta svg{width:34px;height:34px;flex:none}
+.cta.secondaria{flex:0 1 auto;background:var(--key);color:var(--chalk);box-shadow:0 5px 0 #0d3320;font-size:1.5rem}
 
 /* ---------- Schermata di accesso ---------- */
-.accesso{position:fixed;inset:0;z-index:50;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 28px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;align-items:center;gap:22px}
-.marchio-grande{text-align:center}
-.marchio-grande h1{margin:0;font:900 clamp(3.4rem,10vw,6rem)/.82 var(--display);letter-spacing:.03em;text-shadow:0 4px 0 rgba(0,0,0,.4)}
-.marchio-grande p{margin:8px 0 0;font:800 clamp(1rem,2.4vw,1.3rem)/1 var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--green)}
-.opzioni{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;width:100%;max-width:1040px}
+.accesso{position:fixed;inset:0;z-index:50;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;align-items:center;gap:22px}
+.accesso>:first-child{margin-top:auto}
+.accesso>:last-child{margin-bottom:auto}
+.marchio-grande{display:flex;align-items:center;gap:20px;width:100%;max-width:1040px}
+.marchio-grande img{width:96px;height:96px;flex:none}
+.marchio-grande div{flex:1;min-width:0}
+.marchio-grande h1{margin:0;font:900 clamp(2.8rem,7vw,4.6rem)/.86 var(--display)}
+.marchio-grande p{margin:8px 0 0;font-size:1.1rem;color:var(--muted)}
+.opzioni{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;width:100%;max-width:1040px;align-items:start}
+.colonna{display:flex;flex-direction:column;gap:18px;min-width:0}
 .opzione{display:flex;flex-direction:column;gap:14px}
-.opzione .lettera{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--green);color:var(--on-green);font:900 1.4rem var(--display);margin-right:10px;flex:none}
-.opzione h2{display:flex;align-items:center}
-.codice-display{display:flex;align-items:center;justify-content:center;min-height:84px;border-radius:20px;background:rgba(5,32,17,.7);border:2px solid var(--line);font:900 3.2rem/1 var(--display);letter-spacing:.32em;padding-left:.32em;font-variant-numeric:tabular-nums}
-.codice-display.vuoto{color:rgba(163,199,173,.45);letter-spacing:.12em;padding-left:.12em;font-size:1.6rem}
+.codice-display{display:flex;align-items:center;justify-content:center;min-height:84px;border-radius:14px;background:var(--chalk);color:var(--on-green);font:900 3.4rem/1 var(--display);letter-spacing:.28em;padding-left:.28em;font-variant-numeric:tabular-nums}
+.codice-display.vuoto{background:var(--fondo);color:var(--muted);letter-spacing:0;padding-left:0;font-size:1.6rem}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.keypad button{height:66px;border-radius:16px;border:1px solid var(--line);background:var(--key);font:900 2.1rem/1 var(--display);transition:transform .1s,background .2s}
+.keypad button{height:66px;border-radius:14px;border:0;background:var(--key);font:900 2.1rem/1 var(--display);transition:transform .1s,background .2s}
 .keypad button:active{transform:scale(.95);background:var(--key-h)}
-.keypad .ok{background:var(--green);color:var(--on-green);border-color:var(--green);font-size:1.6rem;letter-spacing:.08em}
+.keypad .ok{background:var(--green);color:var(--on-green);font-size:1.6rem}
 .keypad .canc{font-size:1.5rem}
 .messaggio{min-height:24px;margin:0;font-weight:600;color:var(--muted)}
 .messaggio.err{color:#ffc2b8}
 .messaggio.ok{color:var(--green)}
-.drop{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:220px;padding:20px;border:2px dashed var(--line);border-radius:20px;text-align:center;color:var(--muted);transition:background .2s,border-color .2s}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:130px;padding:18px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);transition:background .2s,border-color .2s}
 .drop.sopra{background:rgba(88,224,78,.1);border-color:var(--green)}
-.drop svg{width:64px;height:64px;color:var(--green)}
-.ripresa{width:100%;max-width:1040px}
-.lista-ripresa{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.voce-ripresa{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:rgba(5,32,17,.55);border:1px solid rgba(47,122,76,.7)}
+.lista-ripresa{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.voce-ripresa{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--fondo)}
 .voce-ripresa .testo{flex:1;min-width:0}
-.voce-ripresa b{display:block;font:800 1.3rem/1.05 var(--display);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voce-ripresa b{display:block;font:800 1.3rem/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .voce-ripresa small{color:var(--muted)}
-.badge-attivo{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--green);color:var(--on-green);font:800 .75rem/1.5 var(--display);letter-spacing:.1em;vertical-align:middle}
+.badge-attivo{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:6px;background:var(--green);color:var(--on-green);font:800 .8rem/1.4 var(--display);vertical-align:middle}
 
 /* ---------- Barra superiore ---------- */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px;background:linear-gradient(180deg,rgba(6,36,19,.96),rgba(6,36,19,.82));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(47,122,76,.55)}
-.marchio{flex:none;line-height:1}
-.marchio b{display:block;font:900 1.7rem/.85 var(--display);letter-spacing:.04em;text-shadow:0 4px 0 rgba(0,0,0,.4)}
-.marchio small{font:800 .72rem/1 var(--display);letter-spacing:.18em;color:var(--green);text-transform:uppercase}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 20px 10px;background:#06210f}
+.top .logo{width:52px;height:52px;flex:none}
 .torneo-nome{flex:1;min-width:0}
-.torneo-nome b{display:block;font:800 1.25rem/1.1 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.torneo-nome small{display:block;color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sync{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(5,32,17,.6);font:600 .9rem/1.1 var(--body);max-width:300px}
-.sync .punto{width:11px;height:11px;border-radius:50%;background:var(--muted);flex:none}
-.sync span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sync.ok .punto{background:var(--green);box-shadow:0 0 8px var(--green)}
-.sync.busy .punto{background:var(--green);animation:throb 1s ease-in-out infinite}
+.torneo-nome b{display:block;font:900 2rem/.95 var(--display);white-space:nowrap}
+.torneo-nome small{display:block;margin-top:3px;color:var(--muted);font-size:.95rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync,.spia-schermo{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--fondo);font:600 .95rem/1.1 var(--body);white-space:nowrap}
+.sync{max-width:270px}
+.sync .punto{width:12px;height:12px;border-radius:50%;background:var(--muted);flex:none}
+.sync span{overflow:hidden;text-overflow:ellipsis}
+.sync.ok .punto,.sync.busy .punto{background:var(--green)}
+.sync.busy .punto,.sync.coda .punto{animation:throb 1.2s ease-in-out infinite}
 .sync.attesa .punto{background:#9fe3ff}
-.sync.coda{border-color:rgba(240,203,98,.7)}
-.sync.coda .punto{background:var(--amber);animation:throb 1.6s ease-in-out infinite}
-.sync.err{border-color:rgba(255,122,105,.7)}
+.sync.coda{background:rgba(240,203,98,.18)}
+.sync.coda .punto{background:var(--amber)}
 .sync.err .punto{background:var(--red)}
-.orologio{font:800 1.5rem/1 var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums;min-width:62px;text-align:right}
-.mini-timer{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--green);background:rgba(88,224,78,.12);font:900 1.25rem/1 var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--chalk)}
-.mini-timer i{font-style:normal;color:var(--green);font-size:.95rem;letter-spacing:.1em}
+.spia-schermo{color:var(--green)}
+.spia-schermo svg{width:22px;height:22px}
+.orologio{font:900 1.8rem/1 var(--display);font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
 .azioni-top{display:flex;gap:8px;align-items:center;flex:none}
 @keyframes throb{50%{transform:scale(1.35);opacity:.65}}
 
-/* ---------- Stepper ---------- */
-.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:1240px;margin:14px auto 0;padding:0 18px;list-style:none}
-.stepper button{width:100%;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border-radius:16px;background:rgba(9,48,27,.62);border:1px solid rgba(47,122,76,.6);color:var(--muted);font:800 1.1rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;text-align:left;transition:background .2s,color .2s}
-.stepper .n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--key);color:var(--chalk);flex:none;font-size:1.15rem}
-.stepper .fatto .n{background:var(--green);color:var(--on-green)}
-.stepper .attivo{background:var(--green);border-color:var(--green);color:var(--on-green)}
-.stepper .attivo .n{background:var(--on-green);color:var(--green)}
-.stepper button:disabled{opacity:.55}
-
 /* ---------- Layout principale ---------- */
-main{max-width:1240px;margin:0 auto;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 30px);display:flex;flex-direction:column;gap:16px}
-.card{background:var(--panel);border:1px solid rgba(47,122,76,.65);border-radius:24px;padding:18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-h2{margin:0 0 12px;font:800 1.45rem/1.05 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
-h3{margin:0 0 8px;font:800 1.2rem/1.1 var(--display);letter-spacing:.04em}
-.rise{animation:rise .5s cubic-bezier(.2,1.1,.3,1) both}
-.rise:nth-child(2){animation-delay:.1s}.rise:nth-child(3){animation-delay:.2s}.rise:nth-child(4){animation-delay:.3s}.rise:nth-child(5){animation-delay:.4s}
-@keyframes rise{from{transform:translateY(22px);opacity:0}}
+main{max-width:1320px;min-height:calc(100dvh - 73px - env(safe-area-inset-top,0px));margin:0 auto;padding:18px 20px 0;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border-radius:20px;padding:20px}
+h2{margin:0 0 12px;font:900 1.6rem/1.05 var(--display);color:var(--chalk)}
+h3{margin:0 0 8px;font:800 1.25rem/1.1 var(--display)}
+.rise{animation:rise .35s ease-out both}
+@keyframes rise{from{transform:translateY(12px);opacity:0}}
 .riga-azioni{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.riga-azioni .spazio{flex:1}
 
-.testata-turno{display:flex;align-items:center}
-.testata-turno .num-turno{font-size:clamp(3rem,7vw,4.6rem);text-transform:uppercase;letter-spacing:.03em}
-.tavolo-testa .icona{width:42px;min-height:42px;padding:0;flex:none}
-/* Timer a schermo intero: solo tabellone e comandi */
-body.solo-timer .top,body.solo-timer .stepper{display:none}
-body.solo-timer main{max-width:none;min-height:100vh;height:100vh;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);justify-content:center}
-.solo-board{display:flex;flex-direction:column;gap:14px;height:100%}
-.solo-board .board{flex:1;height:auto;min-height:0}
-.solo-board .comandi{margin-top:0}
-.blocco-num{display:flex;flex-direction:column}
-.kicker{display:block;font:800 .95rem/1 var(--display);letter-spacing:.18em;color:var(--green);text-transform:uppercase}
-.num-turno{font:900 4.6rem/.82 var(--display);text-shadow:0 4px 0 rgba(0,0,0,.4)}
-.orario-turno{font:900 2.6rem/.9 var(--display);font-variant-numeric:tabular-nums}
-.etichetta-turno{font:800 1.3rem/1.1 var(--display);letter-spacing:.04em}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px;margin-top:4px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;min-height:52px;padding:4px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(5,32,17,.55);font:900 1.3rem/1 var(--display);color:var(--chalk)}
-.chip small{font:700 .64rem/1.2 var(--body);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
-.chip.giocato{border-color:rgba(88,224,78,.5)}
-.chip.giocato small{color:var(--green)}
-.chip.in_corso{border-color:var(--amber)}
-.chip.in_corso small{color:var(--amber)}
-.chip.sel{background:var(--chalk);color:var(--on-green);border-color:var(--chalk)}
-.chip.sel small{color:var(--on-green)}
+/* Cosa fare adesso: una frase grande e, a destra, l'unico pulsante che serve */
+.guida{display:flex;align-items:center;gap:16px}
+.guida>div{flex:1;min-width:0}
+.guida h1{margin:0;font:900 clamp(2rem,4.4vw,2.9rem)/.95 var(--display)}
+.guida p{margin:5px 0 0;font-size:1.1rem;line-height:1.3;color:var(--muted)}
+.guida .btn{min-height:60px;padding:0 22px;font-size:1.15rem;flex:none}
+/* Pulsante principale sempre a portata di mano, in basso */
+.piede{position:sticky;bottom:0;z-index:10;display:flex;gap:14px;margin:auto -20px 0;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 18px);background:linear-gradient(180deg,rgba(10,46,24,0),#0a2e18 22%)}
 
-.tavoli{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
-.tavolo{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:24px;background:var(--panel);border:1px solid rgba(47,122,76,.65);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.tavolo.libero{opacity:.55;border-style:dashed}
-.tavolo-testa{display:flex;align-items:center;gap:10px}
-.n-tavolo{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:12px;background:var(--chalk);color:var(--on-green);font:900 1.25rem/1.1 var(--display);letter-spacing:.04em}
-.fase-lbl{flex:1;min-width:0;font:700 .82rem/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stato{padding:3px 10px;border-radius:99px;font:700 .75rem/1.4 var(--body);letter-spacing:.06em;text-transform:uppercase;background:rgba(163,199,173,.15);color:var(--muted);flex:none}
-.stato.in_corso{background:rgba(240,203,98,.18);color:var(--amber)}
-.stato.giocata{background:rgba(88,224,78,.16);color:var(--green)}
-.coppia{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
-.coppia .chi{min-width:0}
-.coppia .chi:last-child{text-align:right}
-.chi b{display:block;font:800 1.45rem/1.05 var(--display);letter-spacing:.02em;overflow-wrap:anywhere}
-.chi small{display:block;color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chi.vuoto b{color:var(--muted);font-style:italic}
+/* Targhetta del tavolo, uguale ovunque */
+.n-tavolo{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:.3em;padding:.16em .55em .2em;border-radius:8px;background:var(--chalk);color:var(--on-green);font:900 1.35rem/1 var(--display)}
+.fase-lbl{flex:1;min-width:0;font:600 1rem/1.2 var(--body);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tavolo-testa{display:flex;align-items:center;gap:12px}
+.stato{flex:none;padding:4px 10px;border-radius:8px;font:700 .9rem/1.2 var(--body);background:rgba(163,199,173,.15);color:var(--muted)}
+.stato.in_corso{background:var(--amber);color:#2f2200}
+.chi{min-width:0}
+.chi b{display:block;font:800 1.6rem/1.05 var(--display);overflow-wrap:break-word}
+.chi small{display:block;color:var(--muted);font-size:.9rem}
+.chi.vuoto b{color:var(--muted);font-size:1.3rem}
 .chi.vince b{color:var(--green)}
-.vs{font:900 1.1rem/1 var(--display);color:var(--green);letter-spacing:.1em}
-.ris{font:900 2rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
-.nota{margin:0;padding:12px 14px;border-radius:16px;background:rgba(240,203,98,.14);color:#fbe7a8;font-weight:600}
+
+/* ---------- Tavoli del turno ---------- */
+.tavoli{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+.tavolo{display:grid;grid-template-columns:92px minmax(0,1fr);border-radius:20px;background:var(--panel);overflow:hidden}
+.tavolo .numero{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--chalk);color:var(--on-green);font:900 4.2rem/.85 var(--display)}
+.tavolo .numero small{font:700 .95rem/1 var(--body);margin-bottom:8px}
+.tavolo .dentro{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px 12px 16px 18px}
+.tavolo .riga-chi{display:flex;align-items:center;gap:12px;min-width:0}
+.tavolo .riga-chi .chi{flex:1}
+.tavolo .riga-chi .chi b{font-size:1.75rem}
+.tavolo .contro{display:flex;align-items:center;gap:10px;font:800 1rem/1 var(--display);color:var(--green)}
+.tavolo .contro::after{content:"";flex:1;height:2px;background:var(--key)}
+.ris{flex:none;min-width:1.2em;text-align:right;font:900 2.1rem/1 var(--display);font-variant-numeric:tabular-nums}
+.ris small{font:700 .9rem/1 var(--body);color:var(--amber);margin-right:8px;vertical-align:middle}
+.tavolo.libero{opacity:.55}
+.tavolo.libero .numero{padding:8px 0 10px;background:var(--key);color:var(--chalk);font-size:2.6rem}
+.tavolo.libero .dentro{justify-content:center;font-size:1.15rem;color:var(--muted)}
+
+.nota{margin:0;padding:14px 16px;border-radius:14px;background:rgba(240,203,98,.16);color:#fbe7a8;font-weight:600;font-size:1.05rem}
 .nota.verde{background:rgba(88,224,78,.12);color:#cdf7c8}
 .nota.rossa{background:rgba(255,122,105,.14);color:#ffd3cc}
-.vuoto-grande{text-align:center;padding:30px 18px}
-.vuoto-grande b{display:block;font:900 2rem/1 var(--display);margin-bottom:8px}
+.vuoto-grande{text-align:center;padding:40px 20px}
+.vuoto-grande b{display:block;font:900 2.2rem/1 var(--display);margin-bottom:8px}
 
-/* ---------- Timer (stile index.html / SPEC) ---------- */
-.live{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:16px;align-items:start}
-.board{position:relative;container-type:size;height:min(64vh,600px);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 24px;border-radius:36px;background:rgba(9,48,27,.82);box-shadow:0 0 30px rgba(88,224,78,.18),inset 0 0 0 1px rgba(88,224,78,.28)}
-.fase-timer{display:flex;align-items:center;gap:12px;font:800 clamp(1.2rem,4.4cqw,2.1rem)/1 var(--display);letter-spacing:.14em;color:var(--green);text-transform:uppercase}
+/* ---------- Gol: un tavolo per scheda, un nome per riga ---------- */
+.schede{display:grid;grid-template-columns:repeat(auto-fit,minmax(470px,1fr));align-items:start;gap:14px}
+.scheda{display:grid;grid-template-columns:76px minmax(0,1fr);border-radius:20px;background:var(--panel);overflow:hidden}
+.scheda .numero{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--chalk);color:var(--on-green);font:900 3.6rem/.85 var(--display)}
+.scheda .numero small{font:700 .9rem/1 var(--body);margin-bottom:8px}
+.scheda.pari-ko .numero{background:var(--amber)}
+.scheda .dentro{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:10px 12px 10px 16px}
+.lato-gol{display:grid;grid-template-columns:minmax(0,1fr) 48px 58px 92px;align-items:center;gap:8px;min-height:84px}
+.lato-gol+.lato-gol{border-top:2px solid var(--key)}
+.lato-gol .chi b{font-size:1.6rem}
+.gol{text-align:center;font:900 4rem/1 var(--display);font-variant-numeric:tabular-nums}
+.gol.flash{animation:flash .4s}
+@keyframes flash{from{transform:scale(1.3);color:var(--green)}}
+.pm{height:64px;border:0;border-radius:14px;font:800 1.5rem/1 var(--display);transition:transform .1s,background .2s;white-space:nowrap}
+.pm:active{transform:scale(.94)}
+.pm.piu{background:#23653f;color:var(--chalk)}
+.pm.piu:active{background:var(--green);color:var(--on-green)}
+.pm.meno{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--muted);font-size:1.7rem}
+.pm.meno:active{background:var(--key)}
+.pm.meno:disabled{visibility:hidden}
+.rigori{margin-top:8px;padding-top:10px;border-top:2px solid var(--amber)}
+.rigori-lbl{font:800 1.15rem/1 var(--display);color:var(--amber)}
+.rigori .lato-gol{min-height:62px}
+.rigori .chi b{font-size:1.3rem}
+.rigori .gol{font-size:2.6rem;color:var(--amber)}
+.rigori .pm.piu{height:50px;font-size:1.2rem}
+/* ---------- Timer a schermo intero ---------- */
+body.solo-timer .top{display:none}
+body.solo-timer main{max-width:none;min-height:0;height:100vh;height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.solo-board{display:flex;flex-direction:column;gap:14px;height:100%}
+.board{position:relative;container-type:size;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 24px;border-radius:24px;background:#06210f}
+.fase-timer{display:flex;align-items:center;gap:14px;font:800 clamp(1.4rem,4.4cqw,2.6rem)/1 var(--display);color:var(--green)}
 .pips{display:flex;gap:8px}
-.pip{width:14px;height:14px;border-radius:50%;border:2px solid var(--green)}
-.pip.pieno{background:var(--green)}
-.pip.attivo{background:var(--green);animation:throb 1.2s ease-in-out infinite}
-.digits{font:900 max(3rem,min(38cqw,calc(100cqh - 170px)))/.84 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.01em;text-shadow:0 5px 0 rgba(0,0,0,.4);transition:color .3s}
-.board.ultimo .digits{color:var(--amber)}
-.board.finito .digits{color:var(--green)}
-.board.conto .digits{color:var(--amber)}
-.board.fermo:not(.finito) .digits{opacity:.82}
-.progress{width:100%;height:12px;border-radius:99px;background:#154a2e;overflow:hidden;flex:none}
+.pip{width:16px;height:16px;border-radius:50%;border:3px solid var(--green)}
+.pip.pieno,.pip.attivo{background:var(--green)}
+.digits{font:900 max(3rem,min(42cqw,calc(100cqh - 150px)))/.84 var(--display);font-variant-numeric:tabular-nums;color:#fff}
+.progress{width:100%;height:14px;border-radius:99px;background:#154a2e;overflow:hidden;flex:none}
 .progress i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s linear}
-.sotto-timer{font:600 .95rem/1.2 var(--body);color:var(--muted);text-align:center;min-height:1.2em}
+.board.ultimo .progress i{background:var(--amber)}
 .board.shake{animation:shake .7s cubic-bezier(.36,.07,.19,.97) 2}
 @keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
-.comandi{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.via{min-width:230px;height:88px;border:0;border-radius:24px;background:var(--green);color:var(--on-green);font:900 2.2rem/1 var(--display);letter-spacing:.06em;display:inline-flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 8px 22px rgba(0,0,0,.3);transition:transform .12s,background .2s}
+.comandi{display:flex;gap:12px;align-items:stretch;min-height:76px}
+.comandi .btn{min-height:76px;font-size:1.15rem;padding:0 22px}
+.comandi .btn.icona{width:76px;padding:0}
+.comandi .spazio{flex:1}
+.via{flex:1;min-width:190px;border:0;border-radius:16px;background:var(--green);color:var(--on-green);font:900 2.2rem/1 var(--display);display:inline-flex;align-items:center;justify-content:center;gap:12px}
 .via:hover{background:var(--green-h)}
-.via:active{transform:scale(.97)}
+.via:active{transform:scale(.98)}
 .via.pausa{background:var(--chalk)}
 .via:disabled{opacity:.4}
 .via svg{width:34px;height:34px}
-.lista-live{display:flex;flex-direction:column;gap:8px}
-.mini-partita{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(5,32,17,.55);border:1px solid rgba(47,122,76,.5)}
-.mini-partita .t{font:900 1rem/1 var(--display);background:var(--chalk);color:var(--on-green);border-radius:8px;padding:4px 7px}
-.mini-partita .a,.mini-partita .b{font:700 1rem/1.1 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini-partita .b{text-align:right}
-.mini-partita .r{font:900 1.5rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--green)}
 
-/* ---------- Risultati + / - ---------- */
-.schede{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
-.scheda{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:24px;background:var(--panel);border:1px solid rgba(47,122,76,.65);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.scheda.pari-ko{border-color:var(--red);box-shadow:0 0 0 2px rgba(255,122,105,.35)}
-.rigori{display:flex;flex-direction:column;gap:8px;padding-top:4px}
-.rigori-lbl{font:800 .8rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
-.riga-rig .gol{color:var(--amber)}
-.ris .dcr{display:block;font:700 .7rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:4px}
-.riga-gol{display:grid;grid-template-columns:minmax(0,1fr) 76px 92px 76px;align-items:center;gap:10px}
-.riga-gol .chi b{font-size:1.5rem}
-.pm{width:76px;height:76px;border-radius:22px;border:1px solid var(--line);background:var(--key);font:900 2.8rem/1 var(--display);display:grid;place-items:center;transition:transform .1s,background .2s;color:var(--chalk)}
-.pm:active{transform:scale(.92)}
-.pm.piu{background:var(--green);border-color:var(--green);color:var(--on-green)}
-.pm.piu:active{background:var(--green-h)}
-.pm:disabled{opacity:.35}
-.gol{font:900 4rem/1 var(--display);text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 4px 0 rgba(0,0,0,.35)}
-.gol.flash{animation:flash .35s}
-@keyframes flash{from{color:var(--green);transform:scale(1.18)}}
-.divisore{height:1px;background:rgba(47,122,76,.6)}
-
-/* ---------- Riepilogo ---------- */
-.riepilogo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:16px;align-items:start}
-.cloud-box{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-.cloud-stato{display:flex;align-items:center;gap:14px}
-.cloud-stato .icona-stato{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--key);font:900 1.8rem/1 var(--display)}
-.cloud-stato.ok .icona-stato{background:var(--green);color:var(--on-green)}
-.cloud-stato.coda .icona-stato,.cloud-stato.attesa .icona-stato{background:var(--amber);color:#3a2a00}
-.cloud-stato.err .icona-stato{background:var(--red);color:#3b0d06}
-.cloud-stato.busy .icona-stato{background:var(--green);color:var(--on-green);animation:throb 1s ease-in-out infinite}
-.cloud-stato b{display:block;font:900 1.7rem/1 var(--display);letter-spacing:.03em}
-.cloud-stato small{color:var(--muted)}
-.tabella{width:100%;border-collapse:collapse;font-size:.98rem}
-.tabella th,.tabella td{padding:7px 8px;text-align:center;border-bottom:1px solid rgba(47,122,76,.45)}
-.tabella th{font:700 .75rem/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* ---------- Classifiche e campione ---------- */
+.tabella{width:100%;border-collapse:collapse;font-size:1.05rem}
+.tabella th,.tabella td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--key)}
+.tabella th{font:600 .9rem/1.2 var(--body);color:var(--muted)}
 .tabella td:nth-child(2),.tabella th:nth-child(2){text-align:left}
 .tabella tr.q td{background:rgba(88,224,78,.1)}
-.tabella tr.q td:first-child{box-shadow:inset 4px 0 0 var(--green)}
-.tabella tr.c td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
-.tabella .pt{font:900 1.2rem/1 var(--display)}
-.campione{display:flex;align-items:center;gap:16px;padding:18px;border-radius:24px;background:linear-gradient(135deg,rgba(88,224,78,.25),rgba(240,203,98,.2));border:1px solid var(--green)}
-.campione svg{width:64px;height:64px;color:var(--amber);flex:none}
-.campione b{display:block;font:900 2.2rem/1 var(--display)}
+.tabella tr.q td:first-child{color:var(--green);font-weight:700}
+.tabella tr.c td:first-child{color:var(--amber);font-weight:700}
+.tabella .pt{font:900 1.3rem/1 var(--display)}
+.campione{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:20px;background:var(--amber);color:#2f2200}
+.campione svg{width:64px;height:64px;flex:none}
+.campione b{display:block;font:900 2.6rem/1 var(--display)}
+.campione .muted{color:inherit;font-size:1.05rem}
 
-/* ---------- Modale, QR, toast ---------- */
-.modale{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(2,18,9,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .2s both}
-.modale .box{width:100%;max-width:620px;max-height:calc(100vh - 40px);overflow:auto;padding:22px;border-radius:24px;background:#0d3a20;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);animation:rise .35s cubic-bezier(.2,1.1,.3,1) both}
+/* ---------- Finestre, QR, messaggi ---------- */
+.modale{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(2,18,9,.8);animation:fade .15s both}
+.modale .box{width:100%;max-width:640px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border-radius:24px;background:#0d3a20;animation:rise .25s ease-out both}
 .modale .box.larga{max-width:980px}
-.modale .corpo{display:flex;flex-direction:column;gap:14px}
-.azioni-dlg{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.modale .corpo{display:flex;flex-direction:column;gap:14px;font-size:1.1rem}
+.azioni-dlg{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.azioni-dlg .btn{min-height:58px;padding:0 24px}
 @keyframes fade{from{opacity:0}}
 .campo{display:flex;flex-direction:column;gap:6px}
-.campo>span{font:700 .8rem/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.campo select,.campo input{min-height:52px;border-radius:14px;border:1px solid var(--line);background:#0a2e18;padding:0 14px;font-size:1.1rem;font-weight:600}
+.campo>span{font:600 1rem/1.2 var(--body);color:var(--muted)}
+.campo select,.campo input{min-height:54px;border-radius:14px;border:2px solid var(--line);background:#0a2e18;padding:0 14px;font-size:1.1rem;font-weight:600;min-width:0}
 .griglia-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .griglia-gironi{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.interruttore{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#0a2e18;font-weight:600}
-.interruttore input{width:26px;height:26px;accent-color:var(--green)}
+.interruttore{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;border-radius:14px;background:#0a2e18;font-weight:600}
+.interruttore input{width:26px;height:26px;flex:none;accent-color:var(--green)}
 .menu-lista{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .menu-lista .btn{justify-content:flex-start;min-height:60px}
+.menu-lista .btn svg{color:var(--green)}
+.menu-lista .btn.rosso svg{color:inherit}
+.chips{display:flex;gap:10px;padding:4px 2px}
+.chip{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:66px;min-height:60px;padding:4px 12px;border-radius:14px;border:0;background:var(--key);font:900 1.6rem/1 var(--display);color:var(--chalk)}
+.chip.giocato{color:var(--green)}
+.chip.in_corso{background:var(--amber);color:#2f2200}
+.chip.sel{background:var(--chalk);color:var(--on-green)}
+/* Riepilogo prima di confermare il turno */
+.controlla{display:grid;gap:8px}
+.controlla>div{display:grid;grid-template-columns:44px minmax(0,1fr) 84px minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:#0a2e18;font:800 1.35rem/1.1 var(--display)}
+.controlla .d{text-align:right}
+.controlla .r{text-align:center;font-weight:900;font-size:1.8rem;color:var(--green);white-space:nowrap}
+.controlla .r small{display:block;font:700 .85rem/1.2 var(--body);color:var(--amber)}
 
+.qr-full{position:fixed;inset:0;z-index:90;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);background:#06210f;animation:fade .2s both}
 .qr-full>:first-child{margin-top:auto}
 .qr-full>:last-child{margin-bottom:auto}
-.qr-full{position:fixed;inset:0;z-index:90;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);background:radial-gradient(80% 60% at 50% 30%,#124a2a,#06210f);animation:fade .2s both}
-.qr-full h2{margin:0;text-align:center;font-size:clamp(1.6rem,4vw,2.6rem);color:var(--chalk)}
-.qr-full .sott{margin:-8px 0 0;color:var(--green);font:800 1.15rem/1.1 var(--display);letter-spacing:.14em;text-transform:uppercase;text-align:center}
-.qr-quadro{flex:none;width:min(56vh,82vw,560px);aspect-ratio:1;padding:14px;border-radius:28px;background:var(--chalk);box-shadow:0 0 40px rgba(88,224,78,.3);display:grid;place-items:center}
+.qr-full h2{margin:0;text-align:center;font-size:clamp(1.8rem,4vw,2.8rem)}
+.qr-full .sott{margin:-8px 0 0;color:var(--green);font:800 1.4rem/1.1 var(--display);text-align:center}
+.qr-quadro{flex:none;width:min(56vh,82vw,560px);aspect-ratio:1;padding:14px;border-radius:24px;background:var(--chalk);display:grid;place-items:center}
 .qr-quadro svg{width:100%;height:100%;display:block}
-.qr-link{max-width:min(92vw,760px);padding:10px 16px;border-radius:14px;background:rgba(5,32,17,.7);border:1px solid var(--line);font-size:1rem;overflow-wrap:anywhere;text-align:center;-webkit-user-select:all;user-select:all}
+.qr-link{max-width:min(92vw,760px);padding:12px 16px;border-radius:12px;background:#0a2e18;font-size:1rem;overflow-wrap:anywhere;text-align:center;-webkit-user-select:all;user-select:all}
 .qr-fonte{font-size:.8rem;color:var(--muted)}
 
-.toasts{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,620px)}
-.toast{padding:13px 20px;border-radius:16px;background:var(--chalk);color:var(--on-green);font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:rise .3s both;text-align:center}
+.toasts{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,620px)}
+.toast{padding:14px 20px;border-radius:14px;background:var(--chalk);color:var(--on-green);font-weight:700;font-size:1.05rem;box-shadow:0 10px 28px rgba(0,0,0,.5);animation:rise .25s both;text-align:center}
 .toast.warn{background:var(--amber);color:#2f2200}
 .toast.err{background:var(--red);color:#2b0700}
 
 @media (max-width:1000px){
-  .opzioni,.live,.riepilogo{grid-template-columns:1fr}
-  .schede{grid-template-columns:1fr}
   .sync{max-width:200px}
-  .torneo-nome small{display:none}
 }
 @media (max-width:760px){
-  .top{flex-wrap:wrap}
-  .torneo-nome{order:5;flex-basis:100%}
-  .stepper{gap:6px}
-  .stepper .lbl{display:none}
-  .stepper button{justify-content:center}
-  .btn .t-lungo{display:none}
-  .riga-gol{grid-template-columns:minmax(0,1fr) 64px 70px 64px}
-  .pm{width:64px;height:64px}
-  .gol{font-size:3.2rem}
-  .menu-lista,.griglia-2{grid-template-columns:1fr}
+  .opzioni{grid-template-columns:minmax(0,1fr)}
+  .top{gap:8px;padding-left:14px;padding-right:14px}
+  .top .logo,.orologio,.spia-schermo span,.t-lungo{display:none}
+  .torneo-nome b{font-size:1.6rem}
+  .sync{width:44px;padding:0;justify-content:center}
+  .sync #sync-testo{display:none}
+  .btn[data-act="qr"]{width:52px;padding:0}
+  main{padding-left:14px;padding-right:14px}
+  .piede{margin:auto -14px 0;padding-left:14px;padding-right:14px;flex-direction:column}
+  .cta{flex:none;min-height:68px}
+  .tavoli,.schede,.menu-lista,.griglia-2{grid-template-columns:1fr}
+  .tavolo{grid-template-columns:68px minmax(0,1fr)}
+  .tavolo .numero{font-size:3rem}
+  .tavolo .numero small{font-size:.8rem}
+  .marchio-grande img{width:68px;height:68px}
+  .marchio-grande{flex-wrap:wrap}
+  .guida{flex-wrap:wrap}
+  .guida>div{flex-basis:100%}
+  .guida .btn{flex:1}
+  .scheda{grid-template-columns:52px minmax(0,1fr)}
+  .scheda .numero{font-size:2.6rem}
+  .scheda .numero small{font-size:.75rem}
+  .scheda .dentro{padding:6px 10px 6px 12px}
+  .lato-gol{grid-template-columns:minmax(0,1fr) 36px 40px 70px;gap:4px;min-height:76px}
+  .lato-gol .chi b{font-size:1.25rem}
+  .rigori .chi b{font-size:1.1rem}
+  .gol{font-size:3rem}
+  .pm{height:56px;font-size:1.25rem}
+  .pm.meno{width:36px;height:36px;font-size:1.4rem}
+  .rigori .pm.piu{font-size:1.1rem}
+  .comandi{flex-wrap:wrap;justify-content:center}
+  .solo-board>.comandi{flex-direction:column;flex-wrap:nowrap}
+  .comandi .spazio{flex:none}
+  .comandi .btn,.comandi .via{min-height:62px}
+  .comandi .btn.icona{width:62px}
+  .via{flex-basis:100%;order:-1}
+  .comandi .btn:not(.icona){flex:1;padding:0 12px}
+  .controlla>div{grid-template-columns:30px minmax(0,1fr) 58px minmax(0,1fr);font-size:1.05rem;gap:6px;padding:10px 8px;overflow-wrap:anywhere}
+  .controlla .r{font-size:1.5rem}
+  .controlla .n-tavolo{padding-left:0;padding-right:0}
 }
 @media (max-height:500px) and (orientation:landscape){
-  .board{height:calc(100vh - 150px);min-height:220px;padding:12px 18px;gap:6px;border-radius:28px}
-  .stepper{margin-top:8px}
-  .stepper button{min-height:44px}
-  .via{height:68px;min-width:180px;font-size:1.8rem}
-  .num-turno{font-size:3.4rem}
+  .board{padding:10px 18px;gap:6px;border-radius:18px}
+  .digits{font-size:max(3rem,min(38cqw,calc(100cqh - 80px)))}
+  .comandi,.comandi .btn{min-height:56px}
+  .piede{padding-top:10px;padding-bottom:10px}
+  .cta{min-height:56px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -352,58 +358,52 @@ body.solo-timer main{max-width:none;min-height:100vh;height:100vh;padding:calc(e
 
 <!-- =============== SCHERMATA INIZIALE BLOCCANTE =============== -->
 <section id="accesso" class="accesso" aria-labelledby="titolo-accesso">
-  <div class="marchio-grande rise">
-    <h1 id="titolo-accesso">REGIA LIVE</h1>
-    <p>Subbuteo · Regia campo</p>
-    <button type="button" class="btn verde" id="btn-installa" style="margin:16px auto 0" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Installa App</button>
+  <div class="marchio-grande">
+    <img src="icon-regia-live.png" alt="">
+    <div><h1 id="titolo-accesso">Regia Live</h1><p>Turni, tempo e gol del torneo, dal tablet.</p></div>
+    <button type="button" class="btn ghost" id="btn-installa" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Installa App</button>
   </div>
   <div class="opzioni">
-    <div class="card opzione rise">
-      <h2><span class="lettera">A</span>Codice Regia</h2>
-      <p class="muted" style="margin:0">Inserisci il codice mostrato in Torneo Studio: il torneo viene scaricato da Firebase e salvato sul tablet per lavorare anche offline.</p>
+    <div class="card opzione">
+      <h2 style="margin:0">Entra con il Codice Regia</h2>
       <div id="codice-display" class="codice-display vuoto" aria-live="polite">Codice</div>
       <div class="keypad" id="keypad">
         <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
         <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
         <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-        <button type="button" data-k="canc" class="canc" aria-label="Cancella">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">ENTRA</button>
+        <button type="button" data-k="canc" class="canc" aria-label="Cancella">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">Entra</button>
       </div>
-      <p id="msg-accesso" class="messaggio" role="status"></p>
+      <p id="msg-accesso" class="messaggio" role="status">Il codice è in Torneo Studio.</p>
     </div>
-    <div class="card opzione rise">
-      <h2><span class="lettera">B</span>Importa file .json</h2>
-      <p class="muted" style="margin:0">Carica il file esportato da Torneo Studio (formato SPEC-TORNEO 1.0). Utile senza rete.</p>
-      <div class="drop" id="drop">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
-        <button type="button" class="btn verde" id="btn-importa">Scegli file .json</button>
-        <small>oppure trascinalo qui</small>
+    <div class="colonna">
+      <div class="card" id="box-ripresa" hidden>
+        <h2>Riprendi un torneo</h2>
+        <div class="lista-ripresa" id="lista-ripresa"></div>
+      </div>
+      <div class="card opzione">
+        <h2 style="margin:0">Senza internet?</h2>
+        <div class="drop" id="drop">
+          <button type="button" class="btn" id="btn-importa">Scegli file .json</button>
+          <small>Il file esportato da Torneo Studio. Puoi anche trascinarlo qui.</small>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="ripresa card rise" id="box-ripresa" hidden>
-    <h2>Riprendi un torneo salvato sul tablet</h2>
-    <div class="lista-ripresa" id="lista-ripresa"></div>
   </div>
 </section>
 
 <!-- =============== APP DI REGIA =============== -->
 <div id="app" hidden>
   <header class="top">
-    <div class="marchio"><b>REGIA</b></div>
-    <div class="torneo-nome"><b id="top-nome"></b></div>
-    <span id="mini-timer" class="mini-timer" hidden></span>
-    <button type="button" id="pill-sync" class="sync" data-act="syncInfo" title="Stato sincronizzazione cloud"><i class="punto"></i><span id="sync-testo">—</span></button>
+    <img class="logo" src="icon-regia-live.png" alt="">
+    <div class="torneo-nome"><b id="top-turno"></b><small id="top-nome"></small></div>
+    <span id="spia-schermo" class="spia-schermo" title="Schermo Live collegato" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg><span>Schermo acceso</span></span>
+    <button type="button" id="pill-sync" class="sync" data-act="syncInfo" aria-label="Stato del collegamento"><i class="punto"></i><span id="sync-testo">—</span></button>
     <span class="orologio" id="orologio">--:--</span>
     <div class="azioni-top">
-      <button type="button" class="btn verde" data-act="qr" title="QR Portale Giocatori">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="t-lungo">QR Portale Giocatori</span></button>
-      <button type="button" class="btn" data-act="faseFinale" title="Fase finale e consolazione">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="t-lungo">Fase finale</span></button>
-      <button type="button" class="btn icona" data-act="menu" aria-label="Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button type="button" class="btn" data-act="qr" title="QR del portale giocatori"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="t-lungo">QR</span></button>
+      <button type="button" class="btn" data-act="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t-lungo">Menu</span></button>
     </div>
   </header>
-  <ol class="stepper" id="stepper" aria-label="Fasi del turno"></ol>
   <main id="main"></main>
 </div>
 
@@ -432,7 +432,6 @@ const QR_CDN = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.j
 const FASI = { gironi: 'Gironi', eliminazione: 'Fase a eliminazione', consolazione: 'Consolazione' };
 const STATI = { da_giocare: 'Da giocare', in_corso: 'In corso', giocata: 'Giocata' };
 const CRITERI = ['punti', 'scontriDiretti', 'differenzaReti', 'golFatti'];
-const PASSI = ['Pre-turno', 'Timer', 'Risultati'];
 
 /* ---------- Utility ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -714,13 +713,13 @@ async function syncOra() {
   if (!st.daSincronizzare) { if (st.sync.stato !== 'ok' && st.sync.ultimoOk) impostaSync('ok', 'Online sincronizzato'); return; }
   if (!navigator.onLine) { pianificaRetry('Dispositivo offline'); return; }
   syncInCorso = true; impostaSync('busy', 'Sincronizzazione in corso…');
-  const rev0 = st.rev, id = doc.meta.id;
+  const rev0 = st.rev, id = doc.meta.id; let cambiato = false;
   try {
     if (!st.forzaLocale) {
       const raw = await fbGet('tornei/' + id);
       if (raw && raw.meta && doc && doc.meta.id === id) {
         const remoto = normalizeDoc(raw);
-        if (remoto.meta.aggiornatoIl !== st.ultimoRemoto) { unisciRemoto(remoto); if (st.step === 1) preparaTurno(); doc.meta.aggiornatoIl = isoNow(); }
+        if (remoto.meta.aggiornatoIl !== st.ultimoRemoto) { unisciRemoto(remoto); cambiato = true; if (st.step === 1) preparaTurno(); doc.meta.aggiornatoIl = isoNow(); }
       }
     }
     if (!doc || doc.meta.id !== id) return;
@@ -732,7 +731,8 @@ async function syncOra() {
     st.sync.tentativi = 0; st.sync.prossimo = 0; st.sync.ultimoOk = isoNow();
     salvaLocale();
     impostaSync('ok', 'Online sincronizzato');
-    render();
+    // Mentre si segnano i gol non si ridisegna: un tocco su + andrebbe perso
+    if (cambiato || st.step !== 3) render();
   } catch (e) {
     pianificaRetry(e.message || 'errore di rete');
   } finally {
@@ -1071,19 +1071,19 @@ function timerPausa() {
   if (inConto()) { t.running = false; t.cdEnd = 0; t.rest = null; salvaStato(); aggiornaTimer(true); return; }
   t.rest = restante(); t.running = false; t.cdEnd = 0; salvaStato(); aggiornaTimer(true);
 }
-function timerResetFase() { const t = st.timer; t.running = false; t.rest = null; t.finito = false; t.avviso60 = false; salvaStato(); renderStep(); }
+function timerResetFase() { const t = st.timer; t.running = false; t.rest = null; t.finito = false; t.avviso60 = false; salvaStato(); aggiornaTimer(true); }
 function timerSalta(dir) {
   const f = fasiTimer(), t = st.timer;
   const ni = Math.max(0, Math.min(f.length - 1, t.i + dir));
   if (dir > 0 && t.i === f.length - 1) { t.running = false; t.rest = 0; t.finito = true; }
   else { t.i = ni; t.running = false; t.rest = null; t.finito = false; t.avviso60 = false; }
-  salvaStato(); renderStep();
+  salvaStato(); aggiornaTimer(true);
 }
 function fineFase() {
   const t = st.timer, f = fasiTimer(), cur = f[t.i], fine = t.endAt;
   segnaleFine();
   if (t.i >= f.length - 1) {
-    t.running = false; t.rest = 0; t.finito = true; salvaStato();
+    t.running = false; t.rest = 0; t.finito = true; salvaStato(); aggiornaTimer(true);
     toast('Fine partita! Inserisci i risultati');
     if (prefs.autoRisultati && st.step === 2) setTimeout(() => { if (st && st.step === 2 && st.timer.finito) { st.step = 3; salvaStato(); render(); } }, 2500);
     return;
@@ -1093,7 +1093,7 @@ function fineFase() {
   if (nx.tipo === 'intervallo') { t.endAt = fine + nx.sec * 1000; t.running = true; t.rest = null; toast(`Fine ${cur.label} — intervallo`); }
   else { t.running = false; t.rest = nx.sec * 1000; toast(`Fine ${cur.label.toLowerCase()}: premi AVVIA per il ${nx.label}`, 'warn'); }
   salvaStato();
-  if (st.step === 2) renderStep();
+  aggiornaTimer(true);
 }
 function tick() {
   if (!doc || !st) return;
@@ -1115,14 +1115,7 @@ function tick() {
 function aggiornaTimer(strutturale = false) {
   if (!doc || !st) return;
   const t = st.timer, f = faseCorrente(), ms = restante();
-  // mini timer in barra (fuori dal passo 2)
-  const mini = $('#mini-timer');
-  const attivo = t.turno === st.turno && (t.running || (t.rest != null && !t.finito));
-  if (mini) {
-    if (st.step !== 2 && attivo) { mini.hidden = false; mini.innerHTML = `<i>${esc(f.tipo === 'tempo' ? f.n + '°T' : 'INT')}</i>${fmtTimer(ms)}${t.running ? '' : ' ⏸'}`; }
-    else mini.hidden = true;
-  }
-  if (st.step !== 2) return;
+  if (strutturale) aggiornaGuida();
   const board = $('#board'); if (!board) return;
   const conto = inConto();
   $('#digits').textContent = conto ? String(Math.max(1, Math.ceil((t.cdEnd - Date.now()) / 1000))) : fmtTimer(ms);
@@ -1140,15 +1133,6 @@ function aggiornaTimer(strutturale = false) {
     else if (t.rest == null || t.rest >= f.sec * 1000) { lab = 'AVVIA'; ico = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'; }
     else { lab = 'RIPRENDI'; ico = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'; }
     via.innerHTML = ico + lab; via.disabled = !!t.finito; via.classList.toggle('pausa', t.running);
-  }
-  const sotto = $('#sotto-timer');
-  if (sotto) {
-    let s = '';
-    if (t.finito) s = 'Partite terminate: vai alla scheda risultati';
-    else if (t.running) s = 'Fine ' + f.label.toLowerCase() + ' alle ' + new Date(t.endAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    else if (t.rest == null) s = 'Pronto: premi AVVIA per il ' + f.label.toLowerCase();
-    else s = 'In pausa';
-    sotto.textContent = s;
   }
   if (strutturale) { const fl = $('#fase-timer'); if (fl) fl.innerHTML = htmlFaseTimer(); }
 }
@@ -1191,6 +1175,35 @@ async function inviaSchermo() {
 }
 // Ogni tanto si rimanda lo stato, così lo schermo resta preciso al secondo
 setInterval(() => { if (doc && st && Date.now() - schermo.ultimo > (st.timer.running ? 20000 : 60000)) inviaSchermo(); }, 2000);
+
+/* ---------- C'è uno Schermo Live acceso? La pagina batte un colpo ogni 8 secondi in /schermoAttivo ---------- */
+const spia = { acceso: false, visto: 0, id: null, segno: null, leggendo: false };
+async function cercaSchermo() {
+  if (!doc || !st || spia.leggendo || !navigator.onLine || document.visibilityState !== 'visible') return;
+  spia.leggendo = true;
+  const stop = new AbortController(), limite = setTimeout(() => stop.abort(), 6000);
+  try {
+    const r = await fetch(`${DB}/schermoAttivo.json`, { cache: 'no-store', signal: stop.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const v = await r.json(), ora = Date.now();
+    if (!doc || !st) return;
+    const segno = v ? v.id + '|' + v.vistoIl : '';
+    if (v && v.torneoId === doc.meta.id) {
+      if (v.chiuso) { if (v.id === spia.id) spia.visto = 0; }
+      // Vale il colpo nuovo rispetto all'ultima lettura: così non serve che gli orologi siano uguali
+      else if ((spia.segno !== null && segno !== spia.segno) || (spia.segno === null && Math.abs(ora - v.vistoIl) < 20000)) { spia.visto = ora; spia.id = v.id; }
+    } else if (v && v.id === spia.id) spia.visto = 0;
+    spia.segno = segno;
+    cambiaSpia(ora - spia.visto < 20000);
+  } catch { /* senza rete non si sa: resta l'ultimo stato noto */ } finally { clearTimeout(limite); spia.leggendo = false; }
+}
+function cambiaSpia(acceso) {
+  const prima = spia.acceso; spia.acceso = acceso; $('#spia-schermo').hidden = !acceso;
+  if (acceso === prima) return;
+  if (acceso && st.step === 2 && !st.timer.finito) { st.step = 3; salvaStato(); render(); scrollTo({ top: 0 }); toast('Schermo Live collegato: qui puoi segnare i gol'); }
+  else toast(acceso ? 'Schermo Live collegato' : 'Schermo Live non è più collegato', acceso ? '' : 'warn');
+}
+setInterval(cercaSchermo, 5000);
 
 /* ---------- Audio, vibrazione, schermo acceso ---------- */
 let actx = null;
@@ -1275,11 +1288,11 @@ const conferma = (titolo, testo, ok = 'Conferma', cls = 'verde') => dialogo({ ti
 function render() {
   if (!doc || !st) return;
   if (st.step === 4) st.step = 1;
-  $('#top-nome').textContent = doc.meta.nome;
+  $('#top-turno').textContent = st.turno ? 'Turno ' + st.turno : 'Regia Live'; $('#top-nome').textContent = doc.meta.nome;
   const soloTimer = st.step === 2;
   document.body.classList.toggle('solo-timer', soloTimer);
   if (!soloTimer) esciSchermoIntero();
-  renderSync(); renderStepper(); renderStep(); aggiornaTimer(true);
+  renderSync(); renderStep();
 }
 function entraSchermoIntero() {
   try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); } catch { }
@@ -1294,24 +1307,35 @@ function passoAccessibile(n) {
   if (n === 2 || n === 3) return avviato;
   return false;
 }
-function renderStepper() {
-  $('#stepper').innerHTML = PASSI.map((nome, i) => {
-    const n = i + 1, cls = n === st.step ? 'attivo' : n < st.step ? 'fatto' : '';
-    return `<li><button type="button" class="${cls}" data-act="passo" data-n="${n}" ${passoAccessibile(n) ? '' : 'disabled'}><span class="n">${n < st.step ? '✓' : n}</span><span class="lbl">${nome}</span></button></li>`;
-  }).join('');
-}
 function renderStep() {
   const fn = { 1: htmlPreTurno, 2: htmlTimer, 3: htmlRisultati }[st.step] || htmlPreTurno;
   $('#main').innerHTML = fn();
-  if (st.step === 2) aggiornaTimer(true);
+  aggiornaTimer(true);
 }
 function htmlChi(id, extra = '', nome = nomeDi(id)) {
   return `<div class="chi ${id ? '' : 'vuoto'} ${extra}"><b>${esc(nome)}</b></div>`;
 }
-function htmlTestataTurno() {
-  return `<section class="testata-turno rise"><span class="num-turno">Turno ${st.turno}</span></section>`;
+/* Frase guida in alto: cosa sta succedendo e cosa fare */
+function htmlGuida(titolo, testo, bottone = '') {
+  return `<section class="guida" id="guida"><div><h1>${titolo}</h1><p>${testo}</p></div>${bottone}</section>`;
 }
-
+const ICO_TIMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>';
+function htmlGuidaGol() {
+  if (statoTurno(st.turno) === 'giocato') return htmlGuida('Correggi i risultati', 'Cambia i gol, poi conferma di nuovo il turno.', '<button type="button" class="btn ghost" data-act="passo" data-n="1">← Indietro</button>');
+  const t = st.timer, f = faseCorrente(), pulsante = (testo, cls = 'ghost') => `<button type="button" class="btn ${cls}" data-act="passo" data-n="2">${ICO_TIMER}${testo}</button>`;
+  const segna = 'Tocca + Gol accanto a chi ha segnato.';
+  if (t.turno !== st.turno || !f) return htmlGuida('Segna i gol', segna, pulsante('Apri timer'));
+  if (t.finito) return htmlGuida('Tempo finito', 'Controlla i gol, poi conferma il turno.', pulsante('Apri timer'));
+  if (t.running) return f.tipo === 'intervallo' ? htmlGuida('Intervallo', 'Controlla i gol del tempo appena finito.', pulsante('Apri timer')) : htmlGuida('Segna i gol', segna, pulsante('Apri timer'));
+  if (t.rest == null || t.rest >= f.sec * 1000) return htmlGuida(f.tipo === 'intervallo' ? 'Pronti per l’intervallo' : 'Pronti per il ' + esc(f.label.toLowerCase()), 'Apri il timer e premi Avvia quando sono tutti ai tavoli.', pulsante('Avvia ' + esc(f.label.toLowerCase()), 'ambra'));
+  return htmlGuida('Gioco in pausa', 'Apri il timer per riprendere.', pulsante('Riprendi', 'ambra'));
+}
+let ultimaGuida = '';
+function aggiornaGuida() {
+  const el = $('#guida'); if (st.step !== 3 || !el) return;
+  const html = htmlGuidaGol(); if (html === ultimaGuida && el.dataset.ok) return;
+  ultimaGuida = html; el.outerHTML = html; $('#guida').dataset.ok = '1';
+}
 /* --- Passo 1: Pre-turno --- */
 function htmlPreTurno() {
   if (!st.turno) {
@@ -1325,14 +1349,19 @@ function htmlPreTurno() {
   const nT = Math.max(doc.meta.numeroTavoli, ...ms.map(p => p.tavolo));
   for (let k = 1; k <= nT; k++) {
     const lista = perTavolo.get(k) || [];
-    if (!lista.length) { schede += `<div class="tavolo libero"><div class="tavolo-testa"><span class="n-tavolo">Tavolo ${k}</span><span class="fase-lbl">Libero</span></div></div>`; continue; }
+    if (!lista.length) { schede += `<div class="tavolo libero"><div class="numero"><small>Tavolo</small>${k}</div><div class="dentro">Libero</div></div>`; continue; }
     for (const p of lista) {
       const lv = p.stato === 'giocata' ? latoVincente(p) : null, vc = lv === 'casa', vo = lv === 'ospite';
-      const ris = p.stato !== 'da_giocare' ? `<span class="ris">${p.golCasa ?? 0} – ${p.golOspite ?? 0}${p.golCasa === p.golOspite && p.rigoriCasa != null ? `<small class="dcr">Rigori ${p.rigoriCasa}–${p.rigoriOspite}</small>` : ''}</span>` : '<span class="vs">VS</span>';
-      schede += `<div class="tavolo rise">
-        <div class="tavolo-testa"><span class="n-tavolo">Tavolo ${p.tavolo}</span><span class="fase-lbl">${esc(etichettaPartita(p))}</span>${p.stato === 'in_corso' ? `<span class="stato ${p.stato}">${STATI[p.stato]}</span>` : ''}
-          <button type="button" class="btn piccolo ghost icona" data-act="modifica" data-id="${esc(p.id)}" aria-label="Modifica abbinamento o tavolo" title="Modifica abbinamento / tavolo">✎</button></div>
-        <div class="coppia">${htmlChi(p.casaId, vc ? 'vince' : '', nomeLato(p, 'casa'))}${ris}${htmlChi(p.ospiteId, vo ? 'vince' : '', nomeLato(p, 'ospite'))}</div>
+      const gol = (g, r) => p.stato !== 'da_giocare' ? `<span class="ris">${p.golCasa === p.golOspite && r != null ? `<small>rigori ${r}</small>` : ''}${g ?? 0}</span>` : '';
+      schede += `<div class="tavolo">
+        <div class="numero"><small>Tavolo</small>${p.tavolo}</div>
+        <div class="dentro">
+          <div class="tavolo-testa"><span class="fase-lbl">${esc(etichettaPartita(p))}</span>${p.stato === 'in_corso' ? `<span class="stato ${p.stato}">${STATI[p.stato]}</span>` : ''}
+            <button type="button" class="btn piccolo ghost icona" data-act="modifica" data-id="${esc(p.id)}" aria-label="Cambia giocatori o tavolo" title="Cambia giocatori o tavolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></button></div>
+          <div class="riga-chi">${htmlChi(p.casaId, vc ? 'vince' : '', nomeLato(p, 'casa'))}${gol(p.golCasa, p.rigoriCasa)}</div>
+          <div class="contro">contro</div>
+          <div class="riga-chi">${htmlChi(p.ospiteId, vo ? 'vince' : '', nomeLato(p, 'ospite'))}${gol(p.golOspite, p.rigoriOspite)}</div>
+        </div>
       </div>`;
     }
   }
@@ -1343,22 +1372,31 @@ function htmlPreTurno() {
   if (!nGiocabili) avviso = `<p class="nota">${pronta ? 'I partecipanti si inseriscono da soli quando arrivano i risultati precedenti.' : 'Partecipanti non ancora determinati: genera il tabellone della fase finale.'}</p>`;
   let extra = '';
   const champ = campione('eliminazione');
-  if (champ) extra += `<div class="campione rise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><div><b>${esc(nomeDi(champ))}</b>${campione('consolazione') ? `<small class="muted">Consolazione: ${esc(nomeDi(campione('consolazione')))}</small>` : ''}</div></div>`;
+  if (champ) extra += `<div class="campione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><div><small class="muted">Vince il torneo</small><b>${esc(nomeDi(champ))}</b>${campione('consolazione') ? `<small class="muted">Consolazione: ${esc(nomeDi(campione('consolazione')))}</small>` : ''}</div></div>`;
   if (stato === 'giocato' && faseFinaleDaChiedere()) extra += `<button type="button" class="btn verde largo" data-act="faseFinale">Genera fase finale e consolazione</button>`;
   let cta;
   if (stato === 'giocato') {
     const nx = prossimoTurno(t);
     cta = (nx != null ? `<button type="button" class="cta" data-act="turnoSuccessivo">Turno ${nx} →</button>` : '')
-      + `<button type="button" class="cta secondaria" data-act="passo" data-n="3">Correggi risultati</button>`;
+      + `<button type="button" class="cta secondaria" data-act="passo" data-n="3">Correggi i risultati</button>`;
   }
   else if (stato === 'in_corso') cta = `<button type="button" class="cta" data-act="riprendiTurno"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Riprendi turno</button>`;
   else if (!nGiocabili && pronta) cta = turnoPronto != null && statoTurno(turnoPronto) !== 'attesa' ? `<button type="button" class="cta" data-act="turnoSuccessivo">Turno ${turnoPronto} →</button>` : '';
   else if (!nGiocabili) cta = `<button type="button" class="cta" data-act="faseFinale">Genera fase finale</button>`;
   else cta = `<button type="button" class="cta" data-act="avviaTurno"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Avvia turno</button>`;
-  return htmlTestataTurno() + avviso + extra + `<div class="tavoli">${schede}</div>` + cta;
+  const tempi = fasiTimer().filter(f => f.tipo === 'tempo'), cambia = turni().length > 1 ? '<button type="button" class="btn ghost" data-act="cambiaTurno">Cambia turno</button>' : '';
+  const guida = stato === 'giocato' ? htmlGuida('Turno finito', 'Ecco i risultati.', cambia)
+    : stato === 'in_corso' ? htmlGuida('Turno in corso', 'Riprendi per tornare al tempo e ai gol.')
+    : !nGiocabili ? htmlGuida('In attesa dei giocatori', 'Dipende dai risultati delle partite precedenti.', cambia)
+    : htmlGuida('Tutti ai tavoli', `${nGiocabili} partit${nGiocabili === 1 ? 'a' : 'e'}, ${tempi.length === 1 ? 'un tempo' : tempi.length + ' tempi'} da ${Math.round(tempi[0].sec / 60)} minut${Math.round(tempi[0].sec / 60) === 1 ? 'o' : 'i'}. Quando siete pronti, avvia il turno.`, cambia);
+  return guida + avviso + extra + `<div class="tavoli">${schede}</div>` + (cta ? `<div class="piede">${cta}</div>` : '');
 }
 
 /* --- Passo 2: Timer a schermo intero --- */
+const COMANDI_TIMER = `<button type="button" class="btn icona" data-act="timerSalta" data-d="-1" title="Fase precedente" aria-label="Fase precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button type="button" class="via" id="btn-via" data-act="timerVia">AVVIA</button>
+        <button type="button" class="btn" data-act="timerReset" title="Riporta la fase all'inizio">↺ Reset</button>
+        <button type="button" class="btn icona" data-act="timerSalta" data-d="1" title="Fase successiva" aria-label="Fase successiva"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>`;
 function htmlTimer() {
   return `<section class="solo-board">
       <div class="board" id="board">
@@ -1366,34 +1404,27 @@ function htmlTimer() {
         <div class="digits" id="digits">00:00</div>
         <div class="progress" aria-hidden="true"><i id="barra"></i></div>
       </div>
-      <div class="comandi">
-        <button type="button" class="btn icona" data-act="timerSalta" data-d="-1" title="Fase precedente" aria-label="Fase precedente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-        <button type="button" class="via" id="btn-via" data-act="timerVia">AVVIA</button>
-        <button type="button" class="btn" data-act="timerReset" title="Riporta la fase all'inizio">↺ Reset</button>
-        <button type="button" class="btn icona" data-act="timerSalta" data-d="1" title="Fase successiva" aria-label="Fase successiva"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-        <button type="button" class="btn verde" data-act="passo" data-n="3">Risultati →</button>
-      </div>
+      <div class="comandi"><div class="comandi spazio">${COMANDI_TIMER}</div><button type="button" class="btn chiaro" data-act="passo" data-n="3">Segna i gol →</button></div>
     </section>`;
 }
-
 /* --- Passo 3: Scheda risultati +/- --- */
 function htmlRisultati() {
   const ms = partiteTurno(st.turno).filter(giocabile);
-  if (!ms.length) return htmlTestataTurno() + `<section class="card vuoto-grande"><b>Nessuna partita da refertare</b></section>`;
+  if (!ms.length) return htmlGuida('Segna i gol', '') + `<section class="card vuoto-grande"><b>Nessuna partita da refertare</b></section>`;
   const schede = ms.map(p => {
     const ko = p.fase !== 'gironi', pari = ko && (p.golCasa ?? 0) === (p.golOspite ?? 0);
     const riga = (lato, id) => {
       const v = lato === 'casa' ? p.golCasa : p.golOspite;
-      return `<div class="riga-gol">${htmlChi(id)}<button type="button" class="pm meno" data-act="gol" data-id="${esc(p.id)}" data-lato="${lato}" data-d="-1" aria-label="Togli gol a ${esc(nomeDi(id))}" ${(v ?? 0) <= 0 ? 'disabled' : ''}>−</button><div class="gol" id="gol-${esc(p.id)}-${lato}">${v ?? 0}</div><button type="button" class="pm piu" data-act="gol" data-id="${esc(p.id)}" data-lato="${lato}" data-d="1" aria-label="Aggiungi gol a ${esc(nomeDi(id))}">+</button></div>`;
+      return `<div class="lato-gol">${htmlChi(id)}<button type="button" class="pm meno" data-act="gol" data-id="${esc(p.id)}" data-lato="${lato}" data-d="-1" aria-label="Togli gol a ${esc(nomeDi(id))}" ${(v ?? 0) <= 0 ? 'disabled' : ''}>−</button><div class="gol" id="gol-${esc(p.id)}-${lato}">${v ?? 0}</div><button type="button" class="pm piu" data-act="gol" data-id="${esc(p.id)}" data-lato="${lato}" data-d="1" aria-label="Aggiungi gol a ${esc(nomeDi(id))}">+ Gol</button></div>`;
     };
-    return `<div class="scheda rise ${pari && !latoVincente(p) ? 'pari-ko' : ''}" id="scheda-${esc(p.id)}">
-      <div class="tavolo-testa"><span class="n-tavolo">Tavolo ${p.tavolo}</span><span class="fase-lbl">${esc(etichettaPartita(p))}</span></div>
-      ${riga('casa', p.casaId)}<div class="divisore"></div>${riga('ospite', p.ospiteId)}
-      ${ko ? `<div class="rigori" data-pari="${esc(p.id)}" ${pari ? '' : 'hidden'}>${htmlRigori(p)}</div>` : ''}
+    return `<div class="scheda ${pari && !latoVincente(p) ? 'pari-ko' : ''}" id="scheda-${esc(p.id)}">
+      <div class="numero"><small>Tavolo</small>${p.tavolo}</div>
+      <div class="dentro">${riga('casa', p.casaId)}${riga('ospite', p.ospiteId)}
+      ${ko ? `<div class="rigori" data-pari="${esc(p.id)}" ${pari ? '' : 'hidden'}>${htmlRigori(p)}</div>` : ''}</div>
     </div>`;
   }).join('');
-  return htmlTestataTurno() + `<div class="schede">${schede}</div>
-    <button type="button" class="cta" data-act="confermaTurno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Conferma turno e aggiorna portale</button>`;
+  return htmlGuidaGol() + `<div class="schede">${schede}</div>
+    <div class="piede"><button type="button" class="cta" data-act="confermaTurno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Conferma il turno ${st.turno}</button></div>`;
 }
 
 /* ---------- Azioni di flusso ---------- */
@@ -1413,12 +1444,13 @@ function avviaTurno() {
   const ids = new Map();
   for (const p of ms) for (const pid of [p.casaId, p.ospiteId]) { if (ids.has(pid)) { toast(`${nomeDi(pid)} gioca due partite in questo turno: correggi l'abbinamento`, 'err'); return; } ids.set(pid, p.id); }
   ms.forEach(p => { if (p.stato === 'da_giocare') { p.stato = 'in_corso'; p.golCasa = 0; p.golOspite = 0; touch(p.id); } });
-  st.step = 2; timerReset(0); timerAvvia(); entraSchermoIntero();
-  segnaModifica(0); render(); toast(`Turno ${t} avviato · ${ms.length} partite in campo`);
+  // Con lo Schermo Live acceso il timer grande è là: sul tablet si va subito ai gol
+  st.step = spia.acceso ? 3 : 2; timerReset(0); timerAvvia(); if (st.step === 2) entraSchermoIntero();
+  segnaModifica(0); render(); scrollTo({ top: 0 }); toast(`Turno ${t} avviato · ${ms.length} partite in campo`);
 }
 function riprendiTurno() {
   if (st.timer.turno !== st.turno) timerReset(0);
-  st.step = 2; salvaStato(); entraSchermoIntero(); render(); tieniAcceso();
+  st.step = spia.acceso ? 3 : 2; salvaStato(); if (st.step === 2) entraSchermoIntero(); render(); tieniAcceso();
 }
 function cambiaGol(id, lato, d) {
   const p = byId(id); if (!p) return;
@@ -1441,9 +1473,9 @@ function cambiaGol(id, lato, d) {
 function htmlRigori(p) {
   const riga = lato => {
     const id = lato === 'casa' ? p.casaId : p.ospiteId, v = (lato === 'casa' ? p.rigoriCasa : p.rigoriOspite) ?? 0;
-    return `<div class="riga-gol riga-rig">${htmlChi(id)}<button type="button" class="pm meno" data-act="rig" data-id="${esc(p.id)}" data-lato="${lato}" data-d="-1" aria-label="Togli un rigore a ${esc(nomeDi(id))}" ${v <= 0 ? 'disabled' : ''}>−</button><div class="gol">${v}</div><button type="button" class="pm piu" data-act="rig" data-id="${esc(p.id)}" data-lato="${lato}" data-d="1" aria-label="Aggiungi un rigore a ${esc(nomeDi(id))}">+</button></div>`;
+    return `<div class="lato-gol">${htmlChi(id)}<button type="button" class="pm meno" data-act="rig" data-id="${esc(p.id)}" data-lato="${lato}" data-d="-1" aria-label="Togli un rigore a ${esc(nomeDi(id))}" ${v <= 0 ? 'disabled' : ''}>−</button><div class="gol">${v}</div><button type="button" class="pm piu" data-act="rig" data-id="${esc(p.id)}" data-lato="${lato}" data-d="1" aria-label="Aggiungi un rigore a ${esc(nomeDi(id))}">+ Rigore</button></div>`;
   };
-  return `<span class="rigori-lbl">Rigori</span>${riga('casa')}${riga('ospite')}`;
+  return `<span class="rigori-lbl">Pareggio: segna i rigori</span>${riga('casa')}${riga('ospite')}`;
 }
 function aggiornaRigori(p) {
   const pari = (p.golCasa ?? 0) === (p.golOspite ?? 0);
@@ -1467,9 +1499,14 @@ async function confermaTurno() {
   const pari = ms.filter(p => p.fase !== 'gironi' && (p.golCasa ?? 0) === (p.golOspite ?? 0) && !latoVincente(p));
   if (pari.length) { await dialogo({ titolo: 'Manca il risultato dei rigori', corpo: `<p style="margin:0">Pareggio a eliminazione: inserisci il risultato dei rigori (non in parità) per ${pari.map(p => `<b>Tavolo ${p.tavolo}</b>`).join(', ')}.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] }); return; }
   const tm = st.timer;
-  if (tm.turno === t && !tm.finito && (tm.running || tm.rest != null)) {
-    if (!await conferma('Timer ancora attivo', 'Il tempo di gioco non è terminato. Confermare comunque i risultati del turno?', 'Conferma risultati')) return;
-  }
+  // Riepilogo prima di chiudere: evita conferme per sbaglio
+  const aperto = tm.turno === t && !tm.finito && (tm.running || tm.rest != null);
+  const ok = await dialogo({
+    titolo: `Confermi il turno ${t}?`, larga: true,
+    corpo: (aperto ? '<p class="nota">Il tempo non è ancora finito. Se confermi, il timer si ferma.</p>' : '') + `<div class="controlla">${ms.map(p => `<div><span class="n-tavolo">${p.tavolo}</span><span class="d">${esc(nomeDi(p.casaId))}</span><span class="r">${p.golCasa ?? 0} – ${p.golOspite ?? 0}${p.fase !== 'gironi' && (p.golCasa ?? 0) === (p.golOspite ?? 0) && p.rigoriCasa != null ? `<small>rigori ${p.rigoriCasa}–${p.rigoriOspite}</small>` : ''}</span><span>${esc(nomeDi(p.ospiteId))}</span></div>`).join('')}</div>`,
+    bottoni: [{ t: 'Torna ai gol', v: false, cls: 'ghost' }, { t: 'Sì, conferma', v: true, cls: 'verde' }]
+  });
+  if (!ok || !doc || !st || st.turno !== t || st.step !== 3) return;
   const giaSegnalati = new Set(st.superati || []);
   ms.forEach(p => { p.golCasa = p.golCasa ?? 0; p.golOspite = p.golOspite ?? 0; if (p.stato !== 'giocata') p.stato = 'giocata'; touch(p.id); });
   if (tm.turno === t) { tm.running = false; tm.finito = true; tm.rest = 0; }
@@ -1617,20 +1654,29 @@ async function mostraClassifiche() {
 }
 
 /* ---------- Menu, impostazioni, cloud ---------- */
+const ICONE = {
+  tavoli: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/>', turno: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
+  classifiche: '<path d="M4 20V10h5v10M9 20V4h6v16M15 20v-7h5v7M3 20h18"/>', coppa: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  sync: '<path d="M12 20V9M7 13l5-5 5 5M4 4h16"/>', giu: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', file: '<path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9 14.5l3 3 3-3"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4v-3"/>',
+  schermo: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>', timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/>', esci: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/>'
+};
+const voce = (id, icona, testo, cls = '') => `<button type="button" class="btn ${cls}" data-i="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[icona]}</svg>${testo}</button>`;
 async function apriMenu() {
   const r = await dialogo({
-    titolo: 'Menu regia',
+    titolo: 'Menu', larga: true,
     corpo: `<div class="menu-lista">
-      <button type="button" class="btn" data-i="m-turno">↔ Vai a un turno</button>
-      <button type="button" class="btn" data-i="m-classifiche">📊 Classifiche gironi</button>
-      <button type="button" class="btn" data-i="m-fase">🏆 Fase finale e consolazione</button>
-      <button type="button" class="btn" data-i="m-sync">☁︎ Sincronizza ora</button>
-      <button type="button" class="btn" data-i="m-cloud">⤓ Aggiorna dal cloud</button>
-      <button type="button" class="btn" data-i="m-export">⇩ Esporta JSON aggiornato</button>
-      <button type="button" class="btn" data-i="m-qr">▦ QR Portale Giocatori</button>
-      <button type="button" class="btn" data-i="m-schermo">▣ Schermo Live (proiettore o TV)</button>
-      <button type="button" class="btn" data-i="m-imp">⚙ Impostazioni timer</button>
-      <button type="button" class="btn rosso" data-i="m-esci">⇦ Cambia torneo</button>
+      ${voce('m-turno', 'turno', 'Vai a un turno')}
+      ${st.step === 1 ? '' : voce('m-tavoli', 'tavoli', 'Vedi i tavoli del turno')}
+      ${voce('m-classifiche', 'classifiche', 'Classifiche dei gironi')}
+      ${voce('m-fase', 'coppa', 'Fase finale')}
+      ${voce('m-qr', 'qr', 'QR per i giocatori')}
+      ${voce('m-schermo', 'schermo', 'Schermo Live')}
+      ${voce('m-imp', 'timer', 'Impostazioni del timer')}
+      ${voce('m-sync', 'sync', 'Invia tutto adesso')}
+      ${voce('m-cloud', 'giu', 'Scarica le novità')}
+      ${voce('m-export', 'file', 'Salva il torneo in un file')}
+      ${voce('m-esci', 'esci', 'Cambia torneo', 'rosso')}
     </div>
     <p class="muted" style="margin:0;font-size:.85rem">Torneo <span class="mono">${esc(doc.meta.id)}</span> · aggiornato ${dataOra(doc.meta.aggiornatoIl)} · ${doc.partite.filter(p => p.stato === 'giocata').length}/${doc.partite.length} partite giocate</p>`,
     bottoni: [{ t: 'Chiudi', v: null, cls: 'ghost' }],
@@ -1640,7 +1686,7 @@ async function apriMenu() {
 }
 function azioneMenu(k) {
   ({
-    'm-turno': scegliTurnoDialogo, 'm-classifiche': mostraClassifiche,'m-fase': apriFaseFinale, 'm-sync': () => { st.sync.tentativi = 0; if (!st.daSincronizzare) { st.daSincronizzare = true; st.rev++; } syncOra(); },
+    'm-tavoli': () => vaiAlPasso(1), 'm-turno': scegliTurnoDialogo, 'm-classifiche': mostraClassifiche,'m-fase': apriFaseFinale, 'm-sync': () => { st.sync.tentativi = 0; if (!st.daSincronizzare) { st.daSincronizzare = true; st.rev++; } syncOra(); },
     'm-cloud': aggiornaDalCloud, 'm-export': esportaJSON, 'm-qr': mostraQR, 'm-schermo': mostraSchermo, 'm-imp': impostazioni, 'm-esci': esci
   })[k]?.();
 }
@@ -1650,6 +1696,7 @@ async function mostraSchermo() {
     titolo: 'Schermo Live',
     corpo: `<p style="margin:0">Apri questo indirizzo nel browser del proiettore, della TV o del computer collegato:</p>
       <div class="qr-link mono">${esc(url.href)}</div>
+      <p style="margin:0"><b>${spia.acceso ? '● Collegato adesso' : '○ Non collegato in questo momento'}</b></p>
       <p class="muted" style="margin:0">Segue da solo questo tablet: partite, timer e risultati. Serve internet su tutti e due i dispositivi.</p>`,
     bottoni: [{ t: 'Chiudi', v: null, cls: 'ghost' }, { t: 'Copia indirizzo', v: 'copia', cls: 'verde' }]
   });
@@ -1701,6 +1748,7 @@ function esportaJSON() {
   toast('JSON esportato: ' + nomeFile);
 }
 function esci() {
+  Object.assign(spia, { acceso: false, visto: 0, id: null, segno: null }); $('#spia-schermo').hidden = true;
   timerPausaSeServe(); salvaLocale(false);
   doc = null; st = null; clearTimeout(timerSync);
   $('#app').hidden = true; $('#accesso').hidden = false; codice = ''; aggiornaDisplayCodice(); mostraMsg(''); renderRipresa();
@@ -1764,7 +1812,7 @@ async function mostraQR() {
     <div class="riga-azioni" style="justify-content:center">
       <button type="button" class="btn verde" id="qr-copia">⧉ Copia link diretto</button>
       <button type="button" class="btn" id="qr-apri">↗ Apri portale</button>
-      <button type="button" class="btn" id="qr-export">⇩ Esporta JSON aggiornato</button>
+      <button type="button" class="btn" id="qr-export">Salva in un file</button>
       <button type="button" class="btn chiaro" id="qr-chiudi">Chiudi</button>
     </div><span class="qr-fonte" id="qr-fonte"></span>`;
   document.body.appendChild(w);
@@ -2015,7 +2063,12 @@ const AZIONI = {
   modifica: el => modificaPartita(el.dataset.id),
   gol: el => cambiaGol(el.dataset.id, el.dataset.lato, +el.dataset.d),
   rig: el => cambiaRigori(el.dataset.id, el.dataset.lato, +el.dataset.d),
-  timerVia: () => { st.timer.running ? timerPausa() : timerAvvia(); },
+  timerVia: () => {
+    if (st.timer.running) { timerPausa(); return; }
+    timerAvvia();
+    if (spia.acceso && st.step === 2) vaiAlPasso(3); // il tempo si vede sullo Schermo Live: si torna ai gol
+  },
+  cambiaTurno: scegliTurnoDialogo,
   timerReset: async () => { if (st.timer.running && !await conferma('Reset del tempo', `Riportare il ${faseCorrente().label.toLowerCase()} a ${fmtTimer(faseCorrente().sec * 1000)}?`, 'Reset', 'rosso')) return; timerResetFase(); },
   timerSalta: async el => { const d = +el.dataset.d; if (st.timer.running && !await conferma('Cambia fase', d > 0 ? 'Chiudere la fase in corso e passare alla successiva?' : 'Tornare alla fase precedente?', 'Conferma')) return; timerSalta(d); },
   qr: mostraQR, faseFinale: apriFaseFinale, menu: apriMenu, classifiche: mostraClassifiche,
