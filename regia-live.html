@@ -651,7 +651,7 @@ function idUnico(base) { let id = base, i = 2; while (doc.partite.some(p => p.id
 /* ---------- Salvataggio locale + canale (SPEC § 8) ---------- */
 let canale = null;
 try { canale = new BroadcastChannel(NOME_CANALE); } catch { }
-function salvaStato() { if (doc && st) writeJSON(LS_STATO + doc.meta.id, st); }
+function salvaStato() { if (doc && st) { writeJSON(LS_STATO + doc.meta.id, st); aggiornaSchermo(); } }
 function salvaLocale(diffondi = true) {
   if (!doc) return;
   writeJSON(LS_PREFIX + doc.meta.id, doc);
@@ -1163,6 +1163,35 @@ function htmlFaseTimer() {
   return `<span>${esc(t.finito ? 'Fine partita' : inConto() ? 'Inizio ' + f.label.toLowerCase() : f.label)}</span><span class="pips">${pips}</span>`;
 }
 
+/* ---------- Schermo Live (proiettore o TV): turno, passo e timer in /schermo, SPEC § 10 ---------- */
+const schermo = { firma: '', invio: false, dopo: null, ultimo: 0 };
+function statoSchermo() {
+  const t = st.timer, ora = Date.now(), v = { torneoId: doc.meta.id, turno: st.turno, passo: st.step, inviatoIl: { '.sv': 'timestamp' } };
+  if (t.turno === st.turno) v.timer = {
+    fase: t.i, corre: !!t.running, finito: !!t.finito, iniziato: !!t.running || t.rest != null,
+    conto: t.running && t.cdEnd > ora ? t.cdEnd - ora : 0, resta: Math.round(restante()),
+    fasi: fasiTimer().map(f => ({ tipo: f.tipo, label: f.label, sec: f.sec }))
+  };
+  return v;
+}
+// Chiamata a ogni salvataggio: invia solo se è cambiato qualcosa che si vede sullo schermo
+function aggiornaSchermo() {
+  const t = st.timer, firma = JSON.stringify([doc.meta.id, st.turno, st.step, t.turno, t.i, t.running, t.endAt, t.cdEnd || 0, t.rest, t.finito, prefs.intervalloMinuti]);
+  if (firma === schermo.firma) return;
+  schermo.firma = firma; clearTimeout(schermo.dopo); schermo.dopo = setTimeout(inviaSchermo, 40);
+}
+async function inviaSchermo() {
+  clearTimeout(schermo.dopo);
+  if (!doc || !st || schermo.invio) return;
+  const firma = schermo.firma; schermo.invio = true; schermo.ultimo = Date.now();
+  let ok = false;
+  try { await fbPut('schermo', statoSchermo()); ok = true; } catch { /* lo schermo è un di più: la regia va avanti lo stesso */ }
+  schermo.invio = false;
+  if (schermo.firma !== firma) inviaSchermo(); else if (!ok) schermo.dopo = setTimeout(inviaSchermo, 4000);
+}
+// Ogni tanto si rimanda lo stato, così lo schermo resta preciso al secondo
+setInterval(() => { if (doc && st && Date.now() - schermo.ultimo > (st.timer.running ? 20000 : 60000)) inviaSchermo(); }, 2000);
+
 /* ---------- Audio, vibrazione, schermo acceso ---------- */
 let actx = null;
 function sbloccaAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch { } }
@@ -1599,6 +1628,7 @@ async function apriMenu() {
       <button type="button" class="btn" data-i="m-cloud">⤓ Aggiorna dal cloud</button>
       <button type="button" class="btn" data-i="m-export">⇩ Esporta JSON aggiornato</button>
       <button type="button" class="btn" data-i="m-qr">▦ QR Portale Giocatori</button>
+      <button type="button" class="btn" data-i="m-schermo">▣ Schermo Live (proiettore o TV)</button>
       <button type="button" class="btn" data-i="m-imp">⚙ Impostazioni timer</button>
       <button type="button" class="btn rosso" data-i="m-esci">⇦ Cambia torneo</button>
     </div>
@@ -1611,8 +1641,19 @@ async function apriMenu() {
 function azioneMenu(k) {
   ({
     'm-turno': scegliTurnoDialogo, 'm-classifiche': mostraClassifiche,'m-fase': apriFaseFinale, 'm-sync': () => { st.sync.tentativi = 0; if (!st.daSincronizzare) { st.daSincronizzare = true; st.rev++; } syncOra(); },
-    'm-cloud': aggiornaDalCloud, 'm-export': esportaJSON, 'm-qr': mostraQR, 'm-imp': impostazioni, 'm-esci': esci
+    'm-cloud': aggiornaDalCloud, 'm-export': esportaJSON, 'm-qr': mostraQR, 'm-schermo': mostraSchermo, 'm-imp': impostazioni, 'm-esci': esci
   })[k]?.();
+}
+async function mostraSchermo() {
+  const url = new URL('schermo.html', location.href); url.search = ''; url.hash = '';
+  const r = await dialogo({
+    titolo: 'Schermo Live',
+    corpo: `<p style="margin:0">Apri questo indirizzo nel browser del proiettore, della TV o del computer collegato:</p>
+      <div class="qr-link mono">${esc(url.href)}</div>
+      <p class="muted" style="margin:0">Segue da solo questo tablet: partite, timer e risultati. Serve internet su tutti e due i dispositivi.</p>`,
+    bottoni: [{ t: 'Chiudi', v: null, cls: 'ghost' }, { t: 'Copia indirizzo', v: 'copia', cls: 'verde' }]
+  });
+  if (r === 'copia') { const ok = await copiaTesto(url.href); toast(ok ? 'Indirizzo copiato' : 'Copia non disponibile: scrivi l\'indirizzo a mano', ok ? '' : 'warn'); }
 }
 async function scegliTurnoDialogo() {
   if (st.step === 2 || st.step === 3) { toast('Conferma prima il turno in corso', 'warn'); return; }

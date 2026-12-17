@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schermo Live</title>
+<meta name="description" content="Schermo per proiettore o TV: partite, timer e risultati del torneo, comandati da Regia Live.">
+<meta name="theme-color" content="#0a2e18">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest-schermo.webmanifest">
+<link rel="icon" href="icon-schermo-live.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-schermo-live-apple.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a2e18;
+  --line:#2f7a4c;
+  --chalk:#f2efe3;
+  --muted:#a3c7ad;
+  --green:#58e04e;
+  --on-green:#06210f;
+  --amber:#f0cb62;
+  --red:#ff7a69;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,system-ui,sans-serif;
+  --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(90% 70% at 50% 0%,#12502f,#0a2e18 60%,#06210f);color:var(--chalk);font:600 2.4vh/1.2 var(--body);-webkit-user-select:none;user-select:none}
+body.fermo-mouse{cursor:none}
+[hidden]{display:none!important}
+/* Margine largo: molti proiettori e TV tagliano i bordi */
+#schermo{height:100%;display:flex;flex-direction:column;gap:2vh;padding:3.5vh 3.5vw}
+
+.testa{flex:none;display:flex;align-items:center;gap:2vw;min-width:0}
+.testa h1{margin:0;font:900 8.5vh/.9 var(--display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.testa .che{font:800 4.4vh/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.testa .nome-torneo{flex:1;min-width:0;text-align:right;font:800 3.6vh/1.1 var(--display);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.testa .ora{font:900 6vh/1 var(--display);font-variant-numeric:tabular-nums}
+
+/* ---------- Elenco partite ---------- */
+.griglia{flex:1;min-height:0;display:grid;gap:1.8vh 1.6vw;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.partita{min-width:0;min-height:0;display:flex;align-items:center;gap:.6em;padding:.2em .6em;border-radius:.5em;background:rgba(5,32,17,.72);border:2px solid rgba(47,122,76,.8);font-family:var(--display);overflow:hidden}
+.partita .tav{flex:none;display:flex;flex-direction:column;align-items:center;min-width:1.7em;padding:.12em .3em .16em;border-radius:.28em;background:var(--chalk);color:var(--on-green);font-weight:900;font-size:1em;line-height:.9}
+.partita .tav small{font:700 .24em/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase}
+.partita .corpo{flex:1;min-width:0}
+.partita .fase{display:block;font:700 .3em/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partita .lato{display:flex;align-items:center;gap:.4em;min-width:0;font-weight:800;line-height:1.08}
+.partita .nome{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partita .nome.vuoto{color:var(--muted);font-style:italic}
+.partita .gol{flex:none;font-weight:900;font-variant-numeric:tabular-nums}
+.partita .gol small{font:700 .4em/1 var(--body);color:var(--amber);margin-left:.3em}
+.partita .vince .nome,.partita .vince .gol{color:var(--green)}
+/* Poche partite: una per riga, i due nomi affiancati */
+.griglia.riga .corpo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:.5em}
+.griglia.riga .fase{grid-column:1/-1;text-align:center}
+.griglia.riga .lato.casa{flex-direction:row}
+.griglia.riga .lato.casa .nome{text-align:right}
+.griglia.riga .lato.ospite{flex-direction:row-reverse}
+.griglia.riga .contro{font-weight:900;font-size:.7em;color:var(--green)}
+.griglia:not(.riga) .contro{display:none}
+
+/* ---------- Timer ---------- */
+.tempo{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;border-radius:4vh;background:rgba(5,32,17,.6);box-shadow:inset 0 0 0 2px rgba(88,224,78,.28);padding:2vh 3vw}
+.fase-tempo{display:flex;align-items:center;gap:1.4vw;font:800 6vh/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.pip{display:inline-block;width:2.4vh;height:2.4vh;margin-right:.8vh;border-radius:50%;border:.4vh solid var(--green)}
+.pip.pieno{background:var(--green)}
+.cifre{font:900 20vh/.82 var(--display);font-variant-numeric:tabular-nums;text-shadow:0 .7vh 0 rgba(0,0,0,.4);white-space:nowrap}
+.avanza{flex:none;width:100%;height:1.8vh;border-radius:99px;background:#154a2e;overflow:hidden}
+.avanza i{display:block;height:100%;width:0;background:var(--green);border-radius:99px}
+.tempo.ultimo .cifre,.tempo.conto .cifre{color:var(--amber)}
+.tempo.ultimo .avanza i{background:var(--amber)}
+.tempo.finito .cifre{color:var(--green)}
+.tempo.pausa .cifre{opacity:.55}
+.tempo.pausa .fase-tempo{color:var(--amber)}
+.sotto{flex:none;height:var(--h)}
+.sotto .fase{display:none}
+.sotto .tav small{display:none}
+.sotto .tav{min-width:1.4em}
+
+/* ---------- Campione e attesa ---------- */
+.campione{flex:none;display:flex;align-items:center;justify-content:center;gap:2vw;padding:2vh 3vw;border-radius:3vh;background:linear-gradient(135deg,rgba(88,224,78,.28),rgba(240,203,98,.28));border:2px solid var(--green);font:900 9vh/1 var(--display)}
+.campione svg{width:10vh;height:10vh;color:var(--amber);flex:none}
+.campione small{display:block;font:700 2.6vh/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.attesa{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
+.attesa img{width:38vh;height:38vh}
+.attesa b{font:900 11vh/.9 var(--display);text-transform:uppercase}
+.attesa p{margin:0;font-size:3.6vh;color:var(--muted);max-width:80vw}
+
+.avviso-rete{position:fixed;left:50%;bottom:1vh;transform:translateX(-50%);padding:.8vh 2vw;border-radius:99px;background:var(--amber);color:#2f2200;font:700 2.2vh/1.2 var(--body);white-space:nowrap}
+
+@media (orientation:portrait){
+  .testa{flex-wrap:wrap}
+  .testa .nome-torneo{order:5;flex-basis:100%;text-align:left}
+  .testa h1{font-size:9vw}.testa .che{font-size:5vw}.testa .ora{font-size:7vw;margin-left:auto}
+  .fase-tempo{font-size:6vw}
+  .attesa b{font-size:12vw}.attesa p{font-size:4vw}
+  .campione{font-size:9vw}
+}
+</style>
+</head>
+<body>
+<div id="schermo"><div class="attesa"><img src="icon-schermo-live-512.png" alt=""><b>Schermo Live</b><p>Collegamento in corso…</p></div></div>
+<div class="avviso-rete" id="avviso" hidden></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Schermo Live — pagina per proiettore o TV, sola lettura.
+   Legge il torneo da /tornei/{id} e lo stato della Regia (turno, passo,
+   timer) da /schermo: vedi SPEC-TORNEO § 10. Non scrive mai nulla.
+   ===================================================================== */
+const DB = 'https://portale-subbuteo-default-rtdb.europe-west1.firebasedatabase.app';
+const MOSTRA_RISULTATI_MS = 25000;         // dopo la conferma di un turno, prima di passare al successivo
+const REGIA_VECCHIA_MS = 12 * 3600 * 1000; // oltre, lo stato della Regia non vale più: si segue /torneoAttivo
+const ID_FISSO = new URLSearchParams(location.search).get('torneo');
+const FASI = { gironi: 'Gironi', eliminazione: 'Fase a eliminazione', consolazione: 'Consolazione' };
+const NOMI_CODICE = { F: 'Finale', SF: 'Semifinali', QF: 'Quarti di finale', OF: 'Ottavi di finale', SD: 'Sedicesimi di finale', BR: 'Barrage' };
+const SINGOLARE = { 'Semifinali': 'semifinale', 'Quarti di finale': 'quarto', 'Ottavi di finale': 'ottavo', 'Sedicesimi di finale': 'sedicesimo' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const isInt = Number.isInteger;
+function toArr(x) {
+  if (Array.isArray(x)) return x.filter(v => v != null);
+  if (x && typeof x === 'object') return Object.keys(x).sort((a, b) => a - b).map(k => x[k]).filter(v => v != null);
+  return [];
+}
+
+/* ---------- Torneo (Firebase toglie i null e può rendere gli array come oggetti) ---------- */
+let doc = null, nomi = new Map();
+function leggiTorneo(d) {
+  if (!d || !d.meta || !d.meta.id) return null;
+  const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
+  const out = {
+    id: String(d.meta.id), nome: String(d.meta.nome || ''), slot: {}, tabellone: {},
+    gironi: toArr(d.gironi).map(g => ({ id: String(g.id), nome: g.nome || 'Girone ' + g.id, partecipanti: toArr(g.partecipanti) })),
+    partite: toArr(d.partite).map(p => ({
+      id: String(p.id), fase: FASI[p.fase] ? p.fase : 'gironi', gironeId: p.gironeId == null ? null : String(p.gironeId),
+      turno: num(p.turno) || 1, tavolo: num(p.tavolo) || 1, casaId: p.casaId || null, ospiteId: p.ospiteId || null,
+      stato: p.stato || 'da_giocare', golCasa: num(p.golCasa), golOspite: num(p.golOspite), rigoriCasa: num(p.rigoriCasa), rigoriOspite: num(p.rigoriOspite)
+    }))
+  };
+  const sl = d.studio && d.studio.slot;
+  if (sl && typeof sl === 'object') Object.keys(sl).forEach(k => { const v = toArr(sl[k]).map(String); if (v.length === 2) out.slot[k] = v; });
+  const tb = d.regia && d.regia.tabellone;
+  if (tb && typeof tb === 'object') Object.keys(tb).forEach(f => { out.tabellone[f] = { rounds: toArr(tb[f] && tb[f].rounds).map(r => toArr(r).map(String)), nomi: toArr(tb[f] && tb[f].nomi).map(String) }; });
+  return out;
+}
+function usaTorneo(d) {
+  const n = leggiTorneo(d);
+  if (!n || (idTorneo && n.id !== idTorneo)) return;
+  doc = n; nomi = new Map();
+  doc.gironi.forEach(g => g.partecipanti.forEach(p => nomi.set(String(p.id), String(p.nome || ''))));
+  disegna();
+}
+const byId = id => doc.partite.find(p => p.id === id);
+const giocabile = p => !!(p.casaId && p.ospiteId);
+const partiteTurno = t => doc.partite.filter(p => p.turno === t).sort((a, b) => a.tavolo - b.tavolo);
+const turni = () => [...new Set(doc.partite.map(p => p.turno))].sort((a, b) => a - b);
+function primoTurnoUtile() {
+  const T = turni();
+  return T.find(t => partiteTurno(t).some(p => giocabile(p) && p.stato !== 'giocata')) ?? T.find(t => partiteTurno(t).some(p => p.stato !== 'giocata')) ?? T[T.length - 1] ?? null;
+}
+function posto(id) {
+  for (const f of Object.keys(doc.tabellone)) { const R = doc.tabellone[f].rounds; for (let r = 0; r < R.length; r++) { const j = R[r].indexOf(id); if (j >= 0) return { f, R, r, j }; } }
+  return null;
+}
+function nomeRound(p) {
+  const x = posto(p.id); if (x) return doc.tabellone[x.f].nomi[x.r] || '';
+  const m = /^[EC]-(BR|R(\d+)|[A-Z]+)-\d+/.exec(p.id); if (!m) return '';
+  return m[2] ? 'Turno a ' + m[2] : NOMI_CODICE[m[1]] || '';
+}
+function etichetta(p) {
+  if (p.fase === 'gironi') { const g = doc.gironi.find(x => x.id === p.gironeId); return g ? g.nome : 'Girone'; }
+  const r = nomeRound(p); return (p.fase === 'consolazione' ? 'Consolazione' + (r ? ' · ' : '') : '') + (r || (p.fase === 'consolazione' ? '' : FASI[p.fase]));
+}
+function rifDi(p, i) {
+  const x = posto(p.id);
+  if (x) { const e = x.r ? x.R[x.r - 1][2 * x.j + i] || '' : ''; return e && !e.startsWith('bye:') ? 'win:' + e : ''; }
+  return doc.slot[p.id] ? doc.slot[p.id][i] : '';
+}
+function nomeRif(ref) {
+  let m = /^rank:(.+):(\d+)$/.exec(ref || ''); if (m) { const g = doc.gironi.find(x => x.id === m[1]); return m[2] + '° ' + (g ? g.nome : 'Girone ' + m[1]); }
+  m = /^win:(.+)$/.exec(ref || ''); if (!m) return 'Da determinare';
+  const x = byId(m[1]), r = x && nomeRound(x); if (!r) return 'Vincente ' + m[1];
+  const pari = doc.partite.filter(p => p.fase === x.fase && nomeRound(p) === r).map(p => p.id).sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+  return 'Vincente ' + (SINGOLARE[r] || r.toLowerCase()) + (pari.length > 1 ? ' ' + (pari.indexOf(x.id) + 1) : '');
+}
+function vincente(p) {
+  if (!isInt(p.golCasa) || !isInt(p.golOspite)) return null;
+  if (p.golCasa !== p.golOspite) return p.golCasa > p.golOspite ? 'casa' : 'ospite';
+  if (p.fase === 'gironi' || !isInt(p.rigoriCasa) || !isInt(p.rigoriOspite) || p.rigoriCasa === p.rigoriOspite) return null;
+  return p.rigoriCasa > p.rigoriOspite ? 'casa' : 'ospite';
+}
+function campione(fase) {
+  const ms = doc.partite.filter(p => p.fase === fase); if (!ms.length) return null;
+  const ultimo = Math.max(...ms.map(p => p.turno)), fin = ms.filter(p => p.turno === ultimo);
+  if (fin.length !== 1 || fin[0].stato !== 'giocata') return null;
+  const l = vincente(fin[0]); return l ? nomi.get(l === 'casa' ? fin[0].casaId : fin[0].ospiteId) || null : null;
+}
+
+/* ---------- Stato della Regia e timer ----------
+   La Regia manda quanto manca nel momento dell'invio e il server ci mette l'ora.
+   Lo scarto tra l'orologio di questo schermo e il server si ricava dai messaggi arrivati
+   in diretta (il più veloce è il più preciso): non importa se gli orologi sono diversi. */
+let live = null, scarto = 0, campioniOra = [];
+function usaLive(v, inDiretta) {
+  if (!v || typeof v !== 'object' || !v.torneoId || typeof v.inviatoIl !== 'number') { if (!v) { live = null; scegliTorneo(); disegna(); } return; }
+  if (live && live.inviatoIl === v.inviatoIl) return;
+  const ritardo = Date.now() - v.inviatoIl;
+  if (inDiretta) { campioniOra.push(ritardo); campioniOra = campioniOra.slice(-8); scarto = Math.min(...campioniOra); }
+  else if (!campioniOra.length) scarto = Math.min(0, ritardo);
+  const prima = live; live = v;
+  if (prima && prima.torneoId === v.torneoId && prima.turno !== v.turno && prima.passo === 3 && v.passo === 1) appenaFinito = { turno: prima.turno, fino: Date.now() + MOSTRA_RISULTATI_MS };
+  scegliTorneo(); disegna();
+}
+const liveValido = () => !!live && (!ID_FISSO || live.torneoId === ID_FISSO) && Date.now() - scarto - live.inviatoIl < REGIA_VECCHIA_MS;
+// Stato del timer adesso: se la rete cade continua da solo, con le stesse regole della Regia
+function timerOra() {
+  if (!liveValido() || !doc || live.torneoId !== doc.id || !live.timer) return null;
+  const t = live.timer, fasi = toArr(t.fasi); if (!fasi.length) return null;
+  let i = Math.min(t.fase || 0, fasi.length - 1), corre = !!t.corre, finito = !!t.finito, resta = t.resta || 0, conto = 0;
+  if (corre) {
+    const passati = Math.max(0, Date.now() - scarto - live.inviatoIl);
+    conto = Math.max(0, (t.conto || 0) - passati);
+    resta -= Math.max(0, passati - (t.conto || 0));
+    while (corre && resta <= 0) {
+      if (i >= fasi.length - 1) { corre = false; finito = true; resta = 0; break; }
+      i++;
+      if (fasi[i].tipo === 'intervallo') resta += fasi[i].sec * 1000; else { corre = false; resta = fasi[i].sec * 1000; }
+    }
+  }
+  return { i, fasi, f: fasi[i], corre, finito, conto, resta, iniziato: !!t.iniziato };
+}
+
+/* ---------- Cosa mostrare ---------- */
+let appenaFinito = null, firmaVista = '';
+function vista() {
+  if (!doc) return { tipo: 'attesa' };
+  if (!doc.partite.length) return { tipo: 'vuoto' };
+  const ok = liveValido() && live.torneoId === doc.id, T = turni(), t = timerOra();
+  const turno = ok && T.includes(live.turno) ? live.turno : primoTurnoUtile();
+  if (t && !t.finito && (t.iniziato || live.passo === 2)) return { tipo: 'timer', turno };
+  if (t && t.finito && live.passo === 2) return { tipo: 'timer', turno };
+  if (appenaFinito && Date.now() < appenaFinito.fino && T.includes(appenaFinito.turno)) return { tipo: 'risultati', turno: appenaFinito.turno };
+  const ms = partiteTurno(turno).filter(giocabile);
+  if ((ok && live.passo === 3) || (ms.length && ms.every(p => p.stato === 'giocata')) || (!ok && ms.some(p => p.stato === 'in_corso'))) return { tipo: 'risultati', turno };
+  return { tipo: 'partite', turno };
+}
+function htmlPartita(p, conGol) {
+  const v = conGol && p.stato === 'giocata' ? vincente(p) : null, rig = p.golCasa === p.golOspite && isInt(p.rigoriCasa) && isInt(p.rigoriOspite);
+  const lato = (l, i) => {
+    const id = l === 'casa' ? p.casaId : p.ospiteId, gol = l === 'casa' ? p.golCasa : p.golOspite, r = l === 'casa' ? p.rigoriCasa : p.rigoriOspite;
+    return `<div class="lato ${l} ${v === l ? 'vince' : ''}"><span class="nome ${id ? '' : 'vuoto'}">${esc(id ? nomi.get(id) || id : nomeRif(rifDi(p, i)))}</span>${conGol && p.stato !== 'da_giocare' ? `<span class="gol">${gol ?? 0}${rig ? `<small>rig. ${r}</small>` : ''}</span>` : ''}</div>`;
+  };
+  return `<div class="partita"><div class="tav"><small>Tavolo</small>${p.tavolo}</div><div class="corpo"><span class="fase">${esc(etichetta(p))}</span>${lato('casa', 0)}<span class="contro">${conGol && p.stato !== 'da_giocare' ? '–' : 'VS'}</span>${lato('ospite', 1)}</div></div>`;
+}
+const testa = (turno, che) => `<header class="testa"><h1>Turno ${turno}</h1><span class="che">${che}</span><span class="nome-torneo">${esc(doc.nome)}</span><span class="ora" id="ora"></span></header>`;
+function disegna() {
+  const v = vista(), verticale = innerHeight > innerWidth;
+  let html;
+  if (v.tipo === 'attesa') html = `<div class="attesa"><img src="icon-schermo-live-512.png" alt=""><b>Schermo Live</b><p>${connesso ? 'In attesa del torneo: apri Regia Live sul tablet.' : 'Collegamento in corso…'}</p></div>`;
+  else if (v.tipo === 'vuoto') html = `<div class="attesa"><b>${esc(doc.nome)}</b><p>Il calendario comparirà qui appena pubblicato.</p></div>`;
+  else {
+    const ms = partiteTurno(v.turno), n = ms.length;
+    if (v.tipo === 'timer') {
+      // I gol si mostrano durante la partita solo se qualcuno li sta segnando davvero
+      const conGol = ms.some(p => p.golCasa || p.golOspite);
+      const c = verticale ? (n <= 4 ? 1 : 2) : n <= 4 ? n : n <= 8 ? Math.ceil(n / 2) : n <= 15 ? 5 : 6, r = Math.ceil(n / c);
+      html = testa(v.turno, '') + `<section class="tempo" id="tempo"><div class="fase-tempo" id="fase-tempo"></div><div class="cifre" id="cifre">00:00</div><div class="avanza"><i id="avanza"></i></div></section>
+        <div class="griglia sotto" style="--c:${c};--h:${Math.min(38, 15 * r + (r === 1 ? 5 : 0))}vh">${ms.map(p => htmlPartita(p, conGol)).join('')}</div>`;
+    } else {
+      const ris = v.tipo === 'risultati', c = verticale ? (n <= 6 ? 1 : 2) : n <= 4 ? 1 : n <= 10 ? 2 : n <= 18 ? 3 : 4, e = campione('eliminazione'), k = campione('consolazione');
+      const tutte = doc.partite.every(p => p.stato === 'giocata');
+      html = testa(v.turno, ris ? 'Risultati' : 'Ai tavoli')
+        + (ris && tutte && e ? `<div class="campione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><div><small>Vince il torneo</small>${esc(e)}${k ? `<small>Consolazione: ${esc(k)}</small>` : ''}</div></div>` : '')
+        + `<div class="griglia ${c === 1 && !verticale ? 'riga' : ''}" style="--c:${c}">${ms.map(p => htmlPartita(p, ris)).join('')}</div>`;
+    }
+  }
+  if (html !== firmaVista) { firmaVista = html; $('#schermo').innerHTML = html; adatta(); }
+  tic();
+}
+// Ingrandisce i testi finché nomi e riquadri ci stanno
+function adatta() {
+  const g = $('.griglia');
+  if (g && g.children.length) {
+    const el = [...g.children], a = el[0].clientHeight, l = el[0].clientWidth, riga = g.classList.contains('riga');
+    const nomiEl = [...g.querySelectorAll('.nome')];
+    // Un nome molto lungo si stringe da solo (fino al 65%), così non rimpicciolisce tutti gli altri
+    const troppo = () => {
+      nomiEl.forEach(n => { n.style.fontSize = ''; });
+      if (el.some(x => x.querySelector('.corpo').offsetHeight > a * .94)) return true;
+      const r = nomiEl.map(n => n.clientWidth / Math.max(1, n.scrollWidth));
+      if (r.some(x => x < .65)) return true;
+      nomiEl.forEach((n, i) => { if (r[i] < 1) n.style.fontSize = (r[i] * .98).toFixed(3) + 'em'; });
+      return false;
+    };
+    let px = Math.min(a * (riga ? .6 : .4), l * (riga ? .075 : .16)); const minimo = px * .4;
+    g.style.fontSize = px + 'px';
+    while (troppo() && px > minimo) { px *= .95; g.style.fontSize = px + 'px'; }
+  }
+  const b = $('#tempo'), c = $('#cifre');
+  if (b && c) { const libero = b.clientHeight - $('#fase-tempo').offsetHeight - innerHeight * .16; c.style.fontSize = Math.max(40, Math.min(libero / .82, b.clientWidth * .42)) + 'px'; }
+}
+let chiaveVista = '';
+function tic() {
+  const o = $('#ora'); if (o) { const d = new Date(), s = pad(d.getHours()) + ':' + pad(d.getMinutes()); if (o.textContent !== s) o.textContent = s; }
+  const b = $('#tempo'); if (!b) return;
+  const t = timerOra(); if (!t) return;
+  const conto = t.corre && t.conto > 0, s = Math.ceil(t.resta / 1000), pieno = t.resta >= t.f.sec * 1000, pausa = !t.corre && !t.finito && !pieno;
+  $('#cifre').textContent = conto ? Math.ceil(t.conto / 1000) : pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+  b.className = 'tempo' + (conto ? ' conto' : '') + (t.finito ? ' finito' : '') + (pausa ? ' pausa' : '') + (!t.finito && t.f.tipo === 'tempo' && t.resta <= 60000 ? ' ultimo' : '');
+  $('#avanza').style.width = (100 * (1 - t.resta / (t.f.sec * 1000))).toFixed(2) + '%';
+  const tempi = t.fasi.filter(f => f.tipo === 'tempo');
+  const testo = t.finito ? 'Fine partita' : conto ? 'Si comincia' : pausa ? t.f.label + ' · in pausa' : !t.corre ? t.f.label + ' · pronti' : t.f.label;
+  const html = esc(testo) + '<span>' + (tempi.length > 1 ? tempi.map(f => `<i class="pip ${t.finito || t.fasi.indexOf(f) <= t.i ? 'pieno' : ''}"></i>`).join('') : '') + '</span>';
+  const ft = $('#fase-tempo'); if (ft.dataset.h !== html) { ft.dataset.h = html; ft.innerHTML = html; }
+}
+setInterval(() => {
+  // La vista può cambiare anche da sola: fine dei risultati, fine del tempo
+  const v = vista(), k = v.tipo + v.turno; if (k !== chiaveVista) { chiaveVista = k; disegna(); } else tic();
+}, 200);
+addEventListener('resize', () => { firmaVista = ''; disegna(); });
+// I caratteri arrivano dopo la prima schermata: allora si rimisura tutto
+if (document.fonts) { document.fonts.ready.then(adatta); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', adatta); }
+
+/* ---------- Collegamento a Firebase: in diretta, con controllo periodico di riserva ---------- */
+let connesso = false, ultimoOk = 0, idTorneo = ID_FISSO, idAttivo = null;
+async function fbGet(percorso) {
+  const stop = new AbortController(), limite = setTimeout(() => stop.abort(), 8000);
+  try {
+    const r = await fetch(`${DB}/${percorso}.json`, { cache: 'no-store', signal: stop.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const v = await r.json(); ultimoOk = Date.now(); connesso = true; return v;
+  } finally { clearTimeout(limite); }
+}
+// Tiene d'occhio un nodo. ricevi(valore, inDiretta): inDiretta = appena cambiato, non letto all'apertura
+function ascolta(percorso, ricevi, ogniMs) {
+  let chiuso = false, es = null, vivo = 0, primaLettura = true, ultimaLettura = 0, leggendo = false;
+  const leggi = async () => {
+    if (leggendo || chiuso) return; leggendo = true; ultimaLettura = Date.now();
+    try { const v = await fbGet(percorso); if (!chiuso) { ricevi(v, false); primaLettura = false; } } catch (e) { /* riprova al giro dopo */ } finally { leggendo = false; }
+  };
+  const apri = () => {
+    if (chiuso || !window.EventSource) return;
+    if (es) es.close();
+    vivo = Date.now(); let primo = true;
+    es = new EventSource(`${DB}/${percorso}.json`);
+    const segno = () => { vivo = ultimoOk = Date.now(); connesso = true; };
+    es.addEventListener('keep-alive', segno);
+    es.addEventListener('put', e => {
+      segno(); let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m && m.path === '/') { ricevi(m.data, !primo); primaLettura = false; } else leggi();
+      primo = false;
+    });
+    es.addEventListener('patch', () => { segno(); leggi(); });
+    es.onerror = () => { vivo = 0; };
+  };
+  apri(); leggi();
+  const giro = setInterval(() => {
+    const diretta = es && es.readyState === 1 && Date.now() - vivo < 75000;
+    if (Date.now() - ultimaLettura >= (diretta ? 60000 : ogniMs)) leggi();
+    if (!diretta && window.EventSource && Date.now() - (ascolta.riprova.get(percorso) || 0) > 20000 && (!es || es.readyState !== 0 || Date.now() - vivo > 75000)) { ascolta.riprova.set(percorso, Date.now()); apri(); }
+  }, 500);
+  return () => { chiuso = true; clearInterval(giro); if (es) es.close(); };
+}
+ascolta.riprova = new Map();
+let chiudiTorneo = null, idAperto = null;
+function scegliTorneo() {
+  const id = ID_FISSO || (liveValido() ? live.torneoId : null) || idAttivo;
+  idTorneo = id; if (!id || id === idAperto) return;
+  if (chiudiTorneo) chiudiTorneo();
+  idAperto = id; doc = null; appenaFinito = null;
+  chiudiTorneo = ascolta('tornei/' + encodeURIComponent(id), v => usaTorneo(v), 4000);
+}
+if (ID_FISSO) scegliTorneo();
+else ascolta('torneoAttivo', v => { idAttivo = v && typeof v === 'object' ? (v.meta && v.meta.id) || null : v || null; scegliTorneo(); disegna(); }, 15000);
+// Senza collegamento in diretta, un valore nuovo trovato rileggendo vale comunque per regolare l'orologio
+let primaRegia = true;
+ascolta('schermo', (v, inDiretta) => { usaLive(v, inDiretta || (!primaRegia && !!v)); primaRegia = false; }, 1500);
+setInterval(() => {
+  const a = $('#avviso'), male = Date.now() - ultimoOk > 40000;
+  a.hidden = !male; if (male) a.textContent = doc ? 'Connessione assente: il tempo continua, i dati si aggiornano appena torna' : 'Connessione assente: controlla il Wi-Fi';
+}, 2000);
+
+/* ---------- Schermo intero e sempre acceso (tasto OK del telecomando o clic) ---------- */
+let blocco = null;
+async function tieniAcceso() { try { if (navigator.wakeLock && !blocco && document.visibilityState === 'visible') { blocco = await navigator.wakeLock.request('screen'); blocco.addEventListener('release', () => { blocco = null; }); } } catch (e) { /* non disponibile */ } }
+function attiva() {
+  tieniAcceso();
+  try { const h = document.documentElement; if (!document.fullscreenElement && h.requestFullscreen) h.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); } catch (e) { /* non disponibile */ }
+}
+addEventListener('click', attiva);
+addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') attiva(); });
+document.addEventListener('visibilitychange', tieniAcceso);
+let mouse; addEventListener('mousemove', () => { document.body.classList.remove('fermo-mouse'); clearTimeout(mouse); mouse = setTimeout(() => document.body.classList.add('fermo-mouse'), 3000); });
+tieniAcceso();
+</script>
+</body>
+</html>

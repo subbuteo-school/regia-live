@@ -1,0 +1,20 @@
+{
+  "id": "./schermo.html",
+  "name": "Schermo Live",
+  "short_name": "Schermo Live",
+  "description": "Schermo per proiettore o TV: partite, timer e risultati del torneo, comandati da Regia Live.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./schermo.html",
+  "scope": "./schermo.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0a2e18",
+  "theme_color": "#0a2e18",
+  "categories": ["sports"],
+  "icons": [
+    { "src": "icon-schermo-live.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-schermo-live-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-schermo-live-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
