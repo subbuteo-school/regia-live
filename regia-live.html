@@ -1127,6 +1127,35 @@ const conBarrage = piano => piano.rounds[0].some(x => x.bye);
 const nomeRoundPiano = (piano, ri) => ri === 0 && conBarrage(piano) ? 'Barrage' : nomeRound(piano.P / Math.pow(2, ri + 1));
 const codiceRoundPiano = (piano, ri) => ri === 0 && conBarrage(piano) ? 'BR' : codiceRound(piano.P / Math.pow(2, ri + 1));
 function ordineTabellone(P) { let a = [1, 2]; while (a.length < P) { const n = a.length * 2 + 1; a = a.flatMap(s => [s, n - s]); } return a; }
+/* Ordine delle teste di serie: tutti i primi, poi tutti i secondi, ecc. I primi non si toccano; dentro ogni altra fascia
+   i gironi si scambiano perché chi si è già affrontato si ritrovi il più tardi possibile (mai al primo turno, se si può evitare).
+   voci = [{ x, g, pos }] in ordine di fascia → elenco degli x. Uguale in Torneo Studio e Regia Live. */
+function separaGironi(voci) {
+  const N = voci.length; let P = 2; while (P < N) P *= 2;
+  const posto = []; ordineTabellone(P).forEach((s, i) => { posto[s - 1] = i; });
+  const turni = Math.log2(P), chiave = voci.map(v => v.g + ':' + v.pos).join('|');
+  const gia = separaGironi.memoria.get(chiave); if (gia) return gia.map(i => voci[i].x);
+  // Quante coppie dello stesso girone possono incontrarsi a ogni turno (la finale non conta), poi quanto ci si scosta dall'ordine naturale
+  const costo = o => {
+    const c = Array(turni).fill(0);
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (voci[o[i]].g === voci[o[j]].g) { let r = 0; while ((posto[i] >> (r + 1)) !== (posto[j] >> (r + 1))) r++; if (r < turni - 1) c[r]++; }
+    c[turni - 1] = o.reduce((s, v, i) => s + Math.abs(v - i), 0); return c;
+  };
+  const meno = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+  const fasce = []; voci.forEach((v, i) => { const f = fasce[fasce.length - 1]; if (f && f.pos === v.pos) f.i.push(i); else fasce.push({ pos: v.pos, i: [i] }); });
+  const permuta = a => a.length < 2 ? [a] : a.flatMap((v, i) => permuta([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [v, ...r]));
+  let ord = voci.map((_, i) => i), best = costo(ord);
+  for (let giro = 0, ancora = true; ancora && giro < 8; giro++) {
+    ancora = false;
+    fasce.slice(1).forEach(({ i: idx }) => {
+      const prova = val => { const o = ord.slice(); idx.forEach((p, k) => { o[p] = val[k]; }); const c = costo(o); if (meno(c, best)) { ord = o; best = c; ancora = true; } };
+      if (idx.length <= 6) permuta(idx.slice()).forEach(prova);
+      else for (let a = 0; a < idx.length; a++) for (let b = a + 1; b < idx.length; b++) { const val = idx.map(p => ord[p]); [val[a], val[b]] = [val[b], val[a]]; prova(val); }
+    });
+  }
+  separaGironi.memoria.set(chiave, ord); return ord.map(i => voci[i].x);
+}
+separaGironi.memoria = new Map();
 function pianoTabellone(semi) {
   const N = semi.length; let P = 2; while (P < N) P *= 2;
   const ord = ordineTabellone(P), r0 = [];
@@ -1142,8 +1171,8 @@ function semiDaClassifiche(q) {
   const cl = doc.gironi.map(g => classifica(g).righe);
   const max = Math.max(0, ...cl.map(c => c.length));
   const elim = [], cons = [];
-  for (let pos = 0; pos < max; pos++) cl.forEach(c => { if (c[pos]) (pos < q ? elim : cons).push(c[pos].p.id); });
-  return { elim, cons, cl };
+  for (let pos = 0; pos < max; pos++) cl.forEach((c, i) => { if (c[pos]) (pos < q ? elim : cons).push({ x: c[pos].p.id, g: doc.gironi[i].id, pos }); });
+  return { elim: separaGironi(elim), cons: separaGironi(cons), cl };
 }
 function vincitore(e) {
   if (!e) return null;
