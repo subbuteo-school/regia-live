@@ -5,7 +5,7 @@
  * - Firebase: mai toccato, ci pensa la pagina (coda di sincronizzazione e copia sul tablet).
  * Aumentare VERSIONE a ogni pubblicazione di nuovi file statici.
  */
-const VERSIONE = 'regia-v7';
+const VERSIONE = 'regia-v10';
 const CACHE_STATICA = VERSIONE + '-statica';
 const CACHE_ESTERNI = 'regia-esterni';
 const STATICI = [

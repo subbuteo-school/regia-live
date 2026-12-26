@@ -126,18 +126,98 @@ function toArr(x) {
   return [];
 }
 
+/* === SQUADRE comune: inizio === (SPEC § 11; blocco identico in torneo-studio, regia-live, portale-subbuteo e schermo) */
+const SQ_COLORI = ['#c62828', '#1565c0', '#f9a825', '#2e7d32', '#6a1b9a', '#ef6c00', '#00838f', '#ad1457', '#5d4037', '#37474f'];
+const SQ_FASI = ['sorteggio', 'primo', 'intervallo', 'secondo', 'finita'];
+const sqAltro = lato => lato === 'casa' ? 'ospite' : 'casa';
+const sqInt = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : 0; };
+const sqVoci = x => Array.isArray(x) ? x.filter(v => v != null) : x && typeof x === 'object' ? Object.keys(x).sort((a, b) => a - b).map(k => x[k]).filter(v => v != null) : [];
+const sqN = meta => +(meta && meta.partitePerIncontro) === 3 ? 3 : 4;
+// Partecipante di un torneo a squadre: colore, logo e convocati sono facoltativi
+function sqSquadra(p) {
+  const conv = sqVoci(p.convocati).map((c, i) => typeof c === 'string' ? { id: p.id + '-g' + (i + 1), nome: c } : { id: String(c.id || p.id + '-g' + (i + 1)), nome: String(c.nome || '').trim() }).filter(c => c.nome);
+  if (conv.length) p.convocati = conv; else delete p.convocati;
+  if (!/^#[0-9a-f]{6}$/i.test(p.colore || '')) delete p.colore;
+  if (!/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(p.logo || '')) delete p.logo;
+  return p;
+}
+function sqColore(p) {
+  if (p && p.colore) return p.colore;
+  let h = 0; for (const c of String(p ? p.id : '')) h = (h * 31 + c.charCodeAt(0)) % 9973; return SQ_COLORI[h % SQ_COLORI.length];
+}
+// Testo bianco o nero secondo il contrasto con il colore della squadra
+function sqTesto(colore) {
+  const v = [1, 3, 5].map(i => { const c = parseInt(colore.slice(i, i + 2), 16) / 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); });
+  return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] > .3 ? '#111111' : '#ffffff';
+}
+// Rilegge l'incontro sempre nella stessa forma: Firebase toglie i null e riordina le chiavi
+function sqNorm(x) {
+  if (!x || typeof x !== 'object') return null;
+  const n = +x.n === 3 ? 3 : 4, ss = x.singole || {}, id = v => v ? String(v) : null;
+  const singole = Array.from({ length: n }, (_, i) => { const s = ss[i] || {}; return { casa: id(s.casa), ospite: id(s.ospite), golCasa: sqInt(s.golCasa), golOspite: sqInt(s.golOspite) }; });
+  return {
+    n, casaId: id(x.casaId), ospiteId: id(x.ospiteId),
+    sorteggio: x.sorteggio === 'casa' || x.sorteggio === 'ospite' ? x.sorteggio : null,
+    fase: SQ_FASI.includes(x.fase) ? x.fase : 'sorteggio', singole,
+    primo: x.primo && typeof x.primo === 'object' ? { casa: sqInt(x.primo.casa), ospite: sqInt(x.primo.ospite) } : null,
+    cambi: sqVoci(x.cambi).filter(c => c.esce && c.entra).map(c => ({ partita: sqInt(c.partita), lato: c.lato === 'ospite' ? 'ospite' : 'casa', esce: String(c.esce), entra: String(c.entra) }))
+  };
+}
+const sqNuovo = (m, n) => sqNorm({ n, casaId: m.casaId, ospiteId: m.ospiteId });
+// L'incontro vale solo se le due squadre sono ancora quelle
+const sqDi = m => m.incontro && m.casaId && m.incontro.casaId === m.casaId && m.incontro.ospiteId === m.ospiteId ? m.incontro : null;
+// Ordine delle scelte: chi perde il sorteggio schiera per primo, poi ci si alterna
+function sqOrdine(inc) {
+  if (!inc.sorteggio) return [];
+  const perde = sqAltro(inc.sorteggio);
+  return inc.singole.flatMap((_, i) => { const primo = i % 2 ? inc.sorteggio : perde; return [{ i, lato: primo, avversario: false }, { i, lato: sqAltro(primo), avversario: true }]; });
+}
+const sqFatte = inc => sqOrdine(inc).filter(x => inc.singole[x.i][x.lato]).length;
+const sqProssima = inc => sqOrdine(inc).find(x => !inc.singole[x.i][x.lato]) || null;
+const sqCompleto = inc => inc.singole.every(s => s.casa && s.ospite);
+const sqConGol = inc => inc.singole.some(s => s.golCasa || s.golOspite);
+function sqPunti(inc) {
+  const p = { casa: 0, ospite: 0, golCasa: 0, golOspite: 0 };
+  inc.singole.forEach(s => { p.golCasa += s.golCasa; p.golOspite += s.golOspite; if (s.golCasa > s.golOspite) p.casa++; else if (s.golOspite > s.golCasa) p.ospite++; });
+  return p;
+}
+// Chi sta giocando adesso: il titolare, oppure chi è entrato al suo posto
+const sqInCampo = (inc, i, lato) => inc.cambi.filter(c => c.partita === i + 1 && c.lato === lato).reduce((_, c) => c.entra, inc.singole[i][lato]);
+const sqCambi = (inc, lato) => inc.cambi.filter(c => c.lato === lato);
+const sqNomeG = (squadra, id) => (((squadra && squadra.convocati) || []).find(c => c.id === id) || {}).nome || (id ? 'Giocatore ' + id : '—');
+const sqLiberi = (squadra, inc, lato) => ((squadra && squadra.convocati) || []).filter(c => !inc.singole.some(s => s[lato] === c.id) && !inc.cambi.some(x => x.lato === lato && (x.entra === c.id || x.esce === c.id)));
+// Riporta nella partita del torneo il risultato: un punto per ogni partita interna vinta
+function sqRiporta(m) {
+  const inc = sqDi(m); if (!inc || m.stato === 'da_giocare') return;
+  const p = sqPunti(inc); m.golCasa = p.casa; m.golOspite = p.ospite;
+  if (p.casa !== p.ospite) { delete m.rigoriCasa; delete m.rigoriOspite; }
+}
+// Casa e ospite scambiati: si scambia tutto l'incontro
+function sqGira(inc) {
+  return sqNorm({ n: inc.n, casaId: inc.ospiteId, ospiteId: inc.casaId, sorteggio: inc.sorteggio && sqAltro(inc.sorteggio), fase: inc.fase,
+    singole: inc.singole.map(s => ({ casa: s.ospite, ospite: s.casa, golCasa: s.golOspite, golOspite: s.golCasa })),
+    primo: inc.primo && { casa: inc.primo.ospite, ospite: inc.primo.casa }, cambi: inc.cambi.map(c => ({ ...c, lato: sqAltro(c.lato) })) });
+}
+// Gol totali delle partite interne: servono da ultimo spareggio in classifica
+function sqGolTotali(partite, id) {
+  let f = 0, s = 0;
+  partite.forEach(m => { const inc = sqDi(m); if (!inc || (m.casaId !== id && m.ospiteId !== id)) return; const p = sqPunti(inc), c = m.casaId === id; f += c ? p.golCasa : p.golOspite; s += c ? p.golOspite : p.golCasa; });
+  return { f, s, d: f - s };
+}
+/* === SQUADRE comune: fine === */
+
 /* ---------- Torneo (Firebase toglie i null e può rendere gli array come oggetti) ---------- */
 let doc = null, nomi = new Map();
 function leggiTorneo(d) {
   if (!d || !d.meta || !d.meta.id) return null;
   const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
   const out = {
-    id: String(d.meta.id), nome: String(d.meta.nome || ''), slot: {}, tabellone: {},
+    id: String(d.meta.id), nome: String(d.meta.nome || ''), squadre: d.meta.modalita === 'squadre', perIncontro: sqN(d.meta), slot: {}, tabellone: {},
     gironi: toArr(d.gironi).map(g => ({ id: String(g.id), nome: g.nome || 'Girone ' + g.id, partecipanti: toArr(g.partecipanti) })),
     partite: toArr(d.partite).map(p => ({
       id: String(p.id), fase: FASI[p.fase] ? p.fase : 'gironi', gironeId: p.gironeId == null ? null : String(p.gironeId),
       turno: num(p.turno) || 1, tavolo: num(p.tavolo) || 1, casaId: p.casaId || null, ospiteId: p.ospiteId || null,
-      stato: p.stato || 'da_giocare', golCasa: num(p.golCasa), golOspite: num(p.golOspite), rigoriCasa: num(p.rigoriCasa), rigoriOspite: num(p.rigoriOspite)
+      stato: p.stato || 'da_giocare', golCasa: num(p.golCasa), golOspite: num(p.golOspite), rigoriCasa: num(p.rigoriCasa), rigoriOspite: num(p.rigoriOspite), incontro: sqNorm(p.incontro)
     }))
   };
   const sl = d.studio && d.studio.slot;
@@ -256,13 +336,15 @@ function htmlPartita(p, conGol) {
     const id = l === 'casa' ? p.casaId : p.ospiteId, gol = l === 'casa' ? p.golCasa : p.golOspite, r = l === 'casa' ? p.rigoriCasa : p.rigoriOspite;
     return `<div class="lato ${l} ${v === l ? 'vince' : ''}"><span class="nome ${id ? '' : 'vuoto'}">${esc(id ? nomi.get(id) || id : nomeRif(rifDi(p, i)))}</span>${conGol && p.stato !== 'da_giocare' ? `<span class="gol">${gol ?? 0}${rig ? `<small>rig. ${r}</small>` : ''}</span>` : ''}</div>`;
   };
-  return `<div class="partita"><div class="tav"><small>Tavolo</small>${p.tavolo}</div><div class="corpo"><span class="fase">${esc(etichetta(p))}</span>${lato('casa', 0)}<span class="contro">${conGol && p.stato !== 'da_giocare' ? '–' : 'VS'}</span>${lato('ospite', 1)}</div></div>`;
+  const inc = doc.squadre ? sqDi(p) : null, g = inc && sqPunti(inc), n = doc.perIncontro;
+  const altro = !doc.squadre ? '' : conGol && inc && p.stato !== 'da_giocare' ? ` · gol ${g.golCasa}–${g.golOspite}` : ` · tavoli ${(p.tavolo - 1) * n + 1}–${p.tavolo * n}`;
+  return `<div class="partita"><div class="tav"><small>${doc.squadre ? 'Incontro' : 'Tavolo'}</small>${p.tavolo}</div><div class="corpo"><span class="fase">${esc(etichetta(p))}${altro}</span>${lato('casa', 0)}<span class="contro">${conGol && p.stato !== 'da_giocare' ? '–' : 'VS'}</span>${lato('ospite', 1)}</div></div>`;
 }
 const testa = (turno, che) => `<header class="testa"><h1>Turno ${turno}</h1><span class="che">${che}</span><span class="nome-torneo">${esc(doc.nome)}</span><span class="ora" id="ora"></span></header>`;
 function disegna() {
   const v = vista(), verticale = innerHeight > innerWidth;
   let html;
-  if (v.tipo === 'attesa') html = `<div class="attesa"><img src="icon-schermo-live-512.png" alt=""><b>Schermo Live</b><p>${connesso ? 'In attesa del torneo: apri Regia Live sul tablet.' : 'Collegamento in corso…'}</p></div>`;
+  if (v.tipo === 'attesa') html = `<div class="attesa"><img src="icon-schermo-live-512.png" alt=""><b>Schermo Live</b><p>${!connesso ? 'Collegamento in corso…' : attivoLetto && !idTorneo ? 'Non ci sono tornei in programma.' : 'In attesa del torneo: apri Regia Live sul tablet.'}</p></div>`;
   else if (v.tipo === 'vuoto') html = `<div class="attesa"><b>${esc(doc.nome)}</b><p>Il calendario comparirà qui appena pubblicato.</p></div>`;
   else {
     const ms = partiteTurno(v.turno), n = ms.length;
@@ -324,7 +406,7 @@ addEventListener('resize', () => { firmaVista = ''; disegna(); });
 if (document.fonts) { document.fonts.ready.then(adatta); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', adatta); }
 
 /* ---------- Collegamento a Firebase: in diretta, con controllo periodico di riserva ---------- */
-let connesso = false, ultimoOk = 0, idTorneo = ID_FISSO, idAttivo = null;
+let attivoLetto = false, connesso = false, ultimoOk = 0, idTorneo = ID_FISSO, idAttivo = null;
 async function fbGet(percorso) {
   const stop = new AbortController(), limite = setTimeout(() => stop.abort(), 8000);
   try {
@@ -367,13 +449,15 @@ ascolta.riprova = new Map();
 let chiudiTorneo = null, idAperto = null;
 function scegliTorneo() {
   const id = ID_FISSO || (liveValido() ? live.torneoId : null) || idAttivo;
-  idTorneo = id; if (!id || id === idAperto) return;
+  idTorneo = id;
+  if (!id) { if (idAperto) { chiudiTorneo(); chiudiTorneo = null; idAperto = null; doc = null; appenaFinito = null; } return; }
+  if (id === idAperto) return;
   if (chiudiTorneo) chiudiTorneo();
   idAperto = id; doc = null; appenaFinito = null;
-  chiudiTorneo = ascolta('tornei/' + encodeURIComponent(id), v => usaTorneo(v), 4000);
+  chiudiTorneo = ascolta('tornei/' + encodeURIComponent(id), v => { if (v === null) { if (doc) { doc = null; appenaFinito = null; disegna(); } } else usaTorneo(v); }, 4000);
 }
 if (ID_FISSO) scegliTorneo();
-else ascolta('torneoAttivo', v => { idAttivo = v && typeof v === 'object' ? (v.meta && v.meta.id) || null : v || null; scegliTorneo(); disegna(); }, 15000);
+else ascolta('torneoAttivo', v => { attivoLetto = true; idAttivo = v && typeof v === 'object' ? (v.meta && v.meta.id) || null : v || null; scegliTorneo(); disegna(); }, 15000);
 // Senza collegamento in diretta, un valore nuovo trovato rileggendo vale comunque per regolare l'orologio
 let primaRegia = true;
 ascolta('schermo', (v, inDiretta) => { usaLive(v, inDiretta || (!primaRegia && !!v)); primaRegia = false; }, 1500);
