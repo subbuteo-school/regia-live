@@ -564,13 +564,20 @@ function sqTesto(colore) {
 function sqNorm(x) {
   if (!x || typeof x !== 'object') return null;
   const n = +x.n === 3 ? 3 : 4, ss = x.singole || {}, id = v => v ? String(v) : null;
-  const singole = Array.from({ length: n }, (_, i) => { const s = ss[i] || {}; return { casa: id(s.casa), ospite: id(s.ospite), golCasa: sqInt(s.golCasa), golOspite: sqInt(s.golOspite) }; });
+  // Giocatore assente: partita persa 0-5 a tavolino ("tutti": mancano entrambi, 0-0)
+  const singole = Array.from({ length: n }, (_, i) => {
+    const s = ss[i] || {}, a = ['casa', 'ospite', 'tutti'].includes(s.assente) ? s.assente : null;
+    if (a) return { casa: a === 'ospite' ? id(s.casa) : null, ospite: a === 'casa' ? id(s.ospite) : null, golCasa: a === 'ospite' ? 5 : 0, golOspite: a === 'casa' ? 5 : 0, assente: a };
+    return { casa: id(s.casa), ospite: id(s.ospite), golCasa: sqInt(s.golCasa), golOspite: sqInt(s.golOspite) };
+  });
+  const oro = x.oro === 'casa' || x.oro === 'ospite' ? { oro: x.oro } : {}, tiratori = x.tiratori && x.tiratori.casa && x.tiratori.ospite ? { tiratori: { casa: String(x.tiratori.casa), ospite: String(x.tiratori.ospite) } } : {};
   return {
     n, casaId: id(x.casaId), ospiteId: id(x.ospiteId),
     sorteggio: x.sorteggio === 'casa' || x.sorteggio === 'ospite' ? x.sorteggio : null,
     fase: SQ_FASI.includes(x.fase) ? x.fase : 'sorteggio', singole,
     primo: x.primo && typeof x.primo === 'object' ? { casa: sqInt(x.primo.casa), ospite: sqInt(x.primo.ospite) } : null,
-    cambi: sqVoci(x.cambi).filter(c => c.esce && c.entra).map(c => ({ partita: sqInt(c.partita), lato: c.lato === 'ospite' ? 'ospite' : 'casa', esce: String(c.esce), entra: String(c.entra) }))
+    cambi: sqVoci(x.cambi).filter(c => c.esce && c.entra).map(c => ({ partita: sqInt(c.partita), lato: c.lato === 'ospite' ? 'ospite' : 'casa', esce: String(c.esce), entra: String(c.entra) })),
+    ...oro, ...tiratori
   };
 }
 const sqNuovo = (m, n) => sqNorm({ n, casaId: m.casaId, ospiteId: m.ospiteId });
@@ -580,12 +587,17 @@ const sqDi = m => m.incontro && m.casaId && m.incontro.casaId === m.casaId && m.
 function sqOrdine(inc) {
   if (!inc.sorteggio) return [];
   const perde = sqAltro(inc.sorteggio);
-  return inc.singole.flatMap((_, i) => { const primo = i % 2 ? inc.sorteggio : perde; return [{ i, lato: primo, avversario: false }, { i, lato: sqAltro(primo), avversario: true }]; });
+  return inc.singole.flatMap((s, i) => { const primo = i % 2 ? inc.sorteggio : perde; return s.assente ? [] : [{ i, lato: primo, avversario: false }, { i, lato: sqAltro(primo), avversario: true }]; });
 }
 const sqFatte = inc => sqOrdine(inc).filter(x => inc.singole[x.i][x.lato]).length;
 const sqProssima = inc => sqOrdine(inc).find(x => !inc.singole[x.i][x.lato]) || null;
-const sqCompleto = inc => inc.singole.every(s => s.casa && s.ospite);
-const sqConGol = inc => inc.singole.some(s => s.golCasa || s.golOspite);
+const sqCompleto = inc => inc.singole.every(s => s.assente || (s.casa && s.ospite));
+const sqConGol = inc => inc.singole.some(s => !s.assente && (s.golCasa || s.golOspite));
+const sqManca = (s, lato) => s.assente === lato || s.assente === 'tutti';
+// Squadra che non si è presentata: tutte le partite perse a tavolino
+const sqTavolino = inc => ['casa', 'ospite'].find(l => inc.singole.every(s => s.assente === l)) || null;
+// Squadra con un giocatore in meno dell'avversaria: non può passare il turno per differenza reti
+function sqCorta(inc) { const [c, o] = ['casa', 'ospite'].map(l => inc.singole.some(s => sqManca(s, l))); return c === o ? null : c ? 'casa' : 'ospite'; }
 function sqPunti(inc) {
   const p = { casa: 0, ospite: 0, golCasa: 0, golOspite: 0 };
   inc.singole.forEach(s => { p.golCasa += s.golCasa; p.golOspite += s.golOspite; if (s.golCasa > s.golOspite) p.casa++; else if (s.golOspite > s.golCasa) p.ospite++; });
@@ -600,12 +612,31 @@ const sqLiberi = (squadra, inc, lato) => ((squadra && squadra.convocati) || []).
 function sqRiporta(m) {
   const inc = sqDi(m); if (!inc || m.stato === 'da_giocare') return;
   const p = sqPunti(inc); m.golCasa = p.casa; m.golOspite = p.ospite;
-  if (p.casa !== p.ospite) { delete m.rigoriCasa; delete m.rigoriOspite; }
+  if (m.fase === 'gironi' || p.casa !== p.ospite || sqPerReti(inc)) { delete m.rigoriCasa; delete m.rigoriOspite; delete inc.oro; delete inc.tiratori; }
+}
+// Incontro pari in eliminazione: passa chi ha la differenza reti migliore sulla somma delle partite
+function sqPerReti(inc) { const p = sqPunti(inc), l = p.golCasa > p.golOspite ? 'casa' : p.golOspite > p.golCasa ? 'ospite' : null; return l && sqCorta(inc) !== l ? l : null; }
+/* Chi vince una partita o un incontro, e come. In eliminazione a squadre: partite vinte, differenza reti,
+   supplementare (primo gol su uno dei tavoli), tiri piazzati. Nei tornei individuali: gol, poi rigori. */
+function sqEsito(m) {
+  const I = Number.isInteger; if (!I(m.golCasa) || !I(m.golOspite)) return null;
+  if (m.golCasa !== m.golOspite) return { lato: m.golCasa > m.golOspite ? 'casa' : 'ospite', come: '' };
+  if (m.fase === 'gironi') return null;
+  if (I(m.rigoriCasa) && I(m.rigoriOspite) && m.rigoriCasa !== m.rigoriOspite) return { lato: m.rigoriCasa > m.rigoriOspite ? 'casa' : 'ospite', come: 'rigori' };
+  const inc = sqDi(m); if (!inc) return null;
+  if (inc.oro) return { lato: inc.oro, come: 'supplementare' };
+  const l = sqPerReti(inc); return l ? { lato: l, come: 'reti' } : null;
+}
+// "differenza reti 7-5", "al supplementare", "rigori 3-2": vuoto se bastano le partite vinte
+function sqCome(m) {
+  const e = sqEsito(m), inc = e && sqDi(m), p = inc && sqPunti(inc);
+  return !e || !e.come ? '' : e.come === 'rigori' ? `${inc ? 'tiri piazzati' : 'rigori'} ${m.rigoriCasa}-${m.rigoriOspite}` : e.come === 'supplementare' ? 'al supplementare' : `differenza reti ${p.golCasa}-${p.golOspite}`;
 }
 // Casa e ospite scambiati: si scambia tutto l'incontro
 function sqGira(inc) {
   return sqNorm({ n: inc.n, casaId: inc.ospiteId, ospiteId: inc.casaId, sorteggio: inc.sorteggio && sqAltro(inc.sorteggio), fase: inc.fase,
-    singole: inc.singole.map(s => ({ casa: s.ospite, ospite: s.casa, golCasa: s.golOspite, golOspite: s.golCasa })),
+    singole: inc.singole.map(s => ({ casa: s.ospite, ospite: s.casa, golCasa: s.golOspite, golOspite: s.golCasa, assente: s.assente === 'casa' ? 'ospite' : s.assente === 'ospite' ? 'casa' : s.assente })),
+    oro: inc.oro && sqAltro(inc.oro), tiratori: inc.tiratori && { casa: inc.tiratori.ospite, ospite: inc.tiratori.casa },
     primo: inc.primo && { casa: inc.primo.ospite, ospite: inc.primo.casa }, cambi: inc.cambi.map(c => ({ ...c, lato: sqAltro(c.lato) })) });
 }
 // Gol totali delle partite interne: servono da ultimo spareggio in classifica
@@ -613,6 +644,33 @@ function sqGolTotali(partite, id) {
   let f = 0, s = 0;
   partite.forEach(m => { const inc = sqDi(m); if (!inc || (m.casaId !== id && m.ospiteId !== id)) return; const p = sqPunti(inc), c = m.casaId === id; f += c ? p.golCasa : p.golOspite; s += c ? p.golOspite : p.golCasa; });
   return { f, s, d: f - s };
+}
+// Gol validi per la classifica: oltre i 5 di scarto una partita conta 5-0
+function sqReti(inc) {
+  const r = { casa: 0, ospite: 0 };
+  inc.singole.forEach(s => { const d = s.golCasa - s.golOspite; r.casa += d >= 5 ? 5 : d <= -5 ? 0 : s.golCasa; r.ospite += d <= -5 ? 5 : d >= 5 ? 0 : s.golOspite; }); return r;
+}
+/* Classifica di un girone con i criteri della federazione (regoleClassifica.spareggioSquadre = "federale", SPEC § 11.4).
+   ids nell'ordine di iscrizione, ms = incontri giocati del girone → gruppi in ordine; in un gruppo con più squadre la parità è assoluta. */
+function sqClassifica(ids, ms, R) {
+  const somma = dentro => {
+    const t = new Map(ids.map(id => [id, { pt: 0, di: 0, v: 0, dr: 0, r: 0 }]));
+    ms.forEach(m => {
+      if (dentro && !(dentro.has(m.casaId) && dentro.has(m.ospiteId))) return;
+      const inc = sqDi(m), g = inc ? sqReti(inc) : { casa: 0, ospite: 0 };
+      [[m.casaId, m.golCasa, m.golOspite, g.casa, g.ospite], [m.ospiteId, m.golOspite, m.golCasa, g.ospite, g.casa]].forEach(([id, v, p, f, s]) => {
+        const x = t.get(id); x.pt += v > p ? R.puntiVittoria : v < p ? R.puntiSconfitta : R.puntiPareggio; x.di += v - p; x.v += v; x.dr += f - s; x.r += f;
+      });
+    }); return t;
+  };
+  const tot = somma(null), chiavi = new Map();
+  [...new Set(ids.map(id => tot.get(id).pt))].forEach(pt => {
+    const pari = ids.filter(id => tot.get(id).pt === pt), sc = somma(new Set(pari));
+    pari.forEach(id => { const a = sc.get(id), b = tot.get(id); chiavi.set(id, [pt, a.pt, a.di, a.v, b.di, b.v, a.dr, a.r, b.dr, b.r]); });
+  });
+  const conf = (a, b) => { const x = chiavi.get(a), y = chiavi.get(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return y[i] - x[i]; return 0; };
+  const out = []; ids.slice().sort((a, b) => conf(a, b) || ids.indexOf(a) - ids.indexOf(b)).forEach(id => { const g = out[out.length - 1]; if (g && !conf(g[0], id)) g.push(id); else out.push([id]); });
+  return out;
 }
 /* === SQUADRE comune: fine === */
 
@@ -655,13 +713,13 @@ async function sqScheda(m, casa, ospite) {
     riquadro(x, yT + 11, w, hT - 22, col, 14); testo(s.nome, x + 14, yT + 17, w - 28, hT - 34, { max: 38, peso: 700, col: sqTesto(col), righe: 4 });
   });
   testo(`${p.casa} - ${p.ospite}`, 436, yT - 6, 208, hT + 12, { max: 92, peso: 800 });
-  testo(`Gol ${p.golCasa}-${p.golOspite}${inc.primo ? `  ·  1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : ''}${Number.isInteger(m.rigoriCasa) && Number.isInteger(m.rigoriOspite) ? `  ·  Rigori ${m.rigoriCasa}-${m.rigoriOspite}` : ''}`, B, 278, L - 2 * B, 36, { max: 25, peso: 600, col: '#555' });
+  testo(`Gol ${p.golCasa}-${p.golOspite}${inc.primo ? `  ·  1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : ''}${sqTavolino(inc) ? '  ·  a tavolino' : ''}${sqCome(m) ? `  ·  ${sqEsito(m).lato === 'casa' ? casa.nome : ospite.nome}: ${sqCome(m)}` : ''}`, B, 278, L - 2 * B, 36, { max: 25, peso: 600, col: '#555' });
   const G = '#d9d9d9', y0 = 332, passo = 420 / inc.n, h = passo - 14;
   inc.singole.forEach((s, i) => {
     const y = y0 + i * passo; riquadro(B, y, 62, h, G); testo(i + 1, B, y, 62, h, { max: 38, peso: 700 });
-    riquadro(112, y, 344, h, G); testo(sqNomeG(casa, s.casa), 126, y, 316, h, { max: 34, righe: 2 });
+    riquadro(112, y, 344, h, G); testo(sqManca(s, 'casa') ? 'Assente' : sqNomeG(casa, s.casa), 126, y, 316, h, { max: 34, righe: 2 });
     riquadro(466, y, 148, h, G); testo(`${s.golCasa} - ${s.golOspite}`, 472, y, 136, h, { max: 46, peso: 800 });
-    riquadro(624, y, 416, h, G); testo(sqNomeG(ospite, s.ospite), 638, y, 388, h, { max: 34, righe: 2 });
+    riquadro(624, y, 416, h, G); testo(sqManca(s, 'ospite') ? 'Assente' : sqNomeG(ospite, s.ospite), 638, y, 388, h, { max: 34, righe: 2 });
   });
   testo('Sostituzioni', B, 758, L - 2 * B, 44, { max: 34, peso: 700 });
   [casa, ospite].forEach((s, k) => {
@@ -1040,8 +1098,8 @@ function classifica(g) {
     const distinti = [...new Set(val.values())].sort((a, b) => b - a);
     return distinti.flatMap(v => ordina(gruppo.filter(r => val.get(r) === v), criteri.slice(1)));
   };
-  // A squadre, finiti i criteri scelti, contano i gol totali delle partite interne (SPEC § 11)
-  return { righe: ordina(lista, squadre() ? [...R.ordineSpareggio, 'golTotaliDiff', 'golTotali'] : R.ordineSpareggio), giocate: ms.length, totali: doc.partite.filter(p => p.fase === 'gironi' && p.gironeId === g.id).length };
+  // A squadre: criteri della federazione, oppure quelli scelti e per ultimi i gol totali delle partite interne (SPEC § 11)
+  return { righe: squadre() && R.spareggioSquadre === 'federale' ? sqClassifica(g.partecipanti.map(p => p.id), ms, R).flat().map(id => righe.get(id)) : ordina(lista, squadre() ? [...R.ordineSpareggio, 'golTotaliDiff', 'golTotali'] : R.ordineSpareggio), giocate: ms.length, totali: doc.partite.filter(p => p.fase === 'gironi' && p.gironeId === g.id).length };
 }
 function gironiConclusi() {
   const gp = doc.partite.filter(p => p.fase === 'gironi');
@@ -1181,13 +1239,8 @@ function vincitore(e) {
   if (!m || m.stato !== 'giocata') return null;
   return latoVincente(m) === 'casa' ? m.casaId : latoVincente(m) === 'ospite' ? m.ospiteId : null;
 }
-// 'casa' | 'ospite' | null — in caso di pareggio decide il risultato dei rigori
-function latoVincente(m) {
-  if (!isInt(m.golCasa) || !isInt(m.golOspite)) return null;
-  if (m.golCasa !== m.golOspite) return m.golCasa > m.golOspite ? 'casa' : 'ospite';
-  if (m.fase === 'gironi' || !isInt(m.rigoriCasa) || !isInt(m.rigoriOspite) || m.rigoriCasa === m.rigoriOspite) return null;
-  return m.rigoriCasa > m.rigoriOspite ? 'casa' : 'ospite';
-}
+// 'casa' | 'ospite' | null — in caso di pareggio: rigori, oppure a squadre differenza reti, supplementare e tiri piazzati
+const latoVincente = m => (sqEsito(m) || { lato: null }).lato;
 function avanzaTabellone() {
   const tb = doc.regia?.tabellone || {};
   let n = 0;
@@ -1622,7 +1675,7 @@ function htmlPreTurno() {
     if (!lista.length) { schede += `<div class="tavolo libero"><div class="numero"><small>${parolaTavolo()}</small>${k}</div><div class="dentro">Libero</div></div>`; continue; }
     for (const p of lista) {
       const lv = p.stato === 'giocata' ? latoVincente(p) : null, vc = lv === 'casa', vo = lv === 'ospite';
-      const gol = (g, r) => p.stato !== 'da_giocare' ? `<span class="ris">${p.golCasa === p.golOspite && r != null ? `<small>rigori ${r}</small>` : ''}${g ?? 0}</span>` : '';
+      const gol = (g, r) => p.stato !== 'da_giocare' ? `<span class="ris">${p.golCasa === p.golOspite && r != null && !sqDi(p) ? `<small>rigori ${r}</small>` : ''}${g ?? 0}</span>` : '';
       schede += `<div class="tavolo">
         <div class="numero"><small>${parolaTavolo()}</small>${p.tavolo}</div>
         <div class="dentro">
@@ -1693,7 +1746,7 @@ function htmlRisultati() {
     return `<div class="scheda ${pari && !latoVincente(p) ? 'pari-ko' : ''}" id="scheda-${esc(p.id)}">
       <div class="numero"><small>${parolaTavolo()}</small>${p.tavolo}</div>
       <div class="dentro">${riga('casa', p.casaId)}${riga('ospite', p.ospiteId)}${tastoIncontro(p)}
-      ${ko ? `<div class="rigori" data-pari="${esc(p.id)}" ${pari ? '' : 'hidden'}>${htmlRigori(p)}</div>` : ''}</div>
+      ${ko && !inc ? `<div class="rigori" data-pari="${esc(p.id)}" ${pari ? '' : 'hidden'}>${htmlRigori(p)}</div>` : ''}</div>
     </div>`;
   }).join('');
   return htmlGuidaGol() + `<div class="schede">${schede}</div>
@@ -1778,6 +1831,7 @@ async function confermaTurno() {
   const t = st.turno, ms = partiteTurno(t).filter(giocabile);
   if (!ms.length) return;
   const pari = ms.filter(p => p.fase !== 'gironi' && (p.golCasa ?? 0) === (p.golOspite ?? 0) && !latoVincente(p));
+  if (pari.length && squadre()) { await dialogo({ titolo: 'Manca lo spareggio', corpo: `<p style="margin:0">Incontro pari anche nella differenza reti: apri il tabellone, premi “Fine partita” e segna supplementare o tiri piazzati per ${pari.map(p => `<b>Incontro ${p.tavolo}</b>`).join(', ')}.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] }); return; }
   if (pari.length) { await dialogo({ titolo: 'Manca il risultato dei rigori', corpo: `<p style="margin:0">Pareggio a eliminazione: inserisci il risultato dei rigori (non in parità) per ${pari.map(p => `<b>${parolaTavolo()} ${p.tavolo}</b>`).join(', ')}.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] }); return; }
   const tm = st.timer;
   // Riepilogo prima di chiudere: evita conferme per sbaglio
@@ -1785,7 +1839,7 @@ async function confermaTurno() {
   const daFinire = squadre() ? ms.filter(p => sqDi(p)?.fase !== 'finita') : [];
   const ok = await dialogo({
     titolo: `Confermi il turno ${t}?`, larga: true,
-    corpo: (aperto ? '<p class="nota">Il tempo non è ancora finito. Se confermi, il timer si ferma.</p>' : '') + (daFinire.length ? `<p class="nota">Non ancora segnati come finiti: ${daFinire.map(p => `Incontro ${p.tavolo}${sqDi(p) ? '' : ' (senza formazioni)'}`).join(', ')}. Se confermi vale il risultato qui sotto.</p>` : '') + `<div class="controlla">${ms.map(p => `<div><span class="n-tavolo">${p.tavolo}</span><span class="d">${esc(nomeDi(p.casaId))}</span><span class="r">${p.golCasa ?? 0} – ${p.golOspite ?? 0}${p.fase !== 'gironi' && (p.golCasa ?? 0) === (p.golOspite ?? 0) && p.rigoriCasa != null ? `<small>rigori ${p.rigoriCasa}–${p.rigoriOspite}</small>` : ''}</span><span>${esc(nomeDi(p.ospiteId))}</span></div>`).join('')}</div>`,
+    corpo: (aperto ? '<p class="nota">Il tempo non è ancora finito. Se confermi, il timer si ferma.</p>' : '') + (daFinire.length ? `<p class="nota">Non ancora segnati come finiti: ${daFinire.map(p => `Incontro ${p.tavolo}${sqDi(p) ? '' : ' (senza formazioni)'}`).join(', ')}. Se confermi vale il risultato qui sotto.</p>` : '') + `<div class="controlla">${ms.map(p => `<div><span class="n-tavolo">${p.tavolo}</span><span class="d">${esc(nomeDi(p.casaId))}</span><span class="r">${p.golCasa ?? 0} – ${p.golOspite ?? 0}${sqCome(p) ? `<small>${sqCome(p)}</small>` : ''}</span><span>${esc(nomeDi(p.ospiteId))}</span></div>`).join('')}</div>`,
     bottoni: [{ t: 'Torna ai gol', v: false, cls: 'ghost' }, { t: 'Sì, conferma', v: true, cls: 'verde' }]
   });
   if (!ok || !doc || !st || st.turno !== t || st.step !== 3) return;
@@ -1875,7 +1929,7 @@ async function mostraTabellone() {
   const blocco = f => {
     const ms = doc.partite.filter(p => p.fase === f).sort((a, b) => a.turno - b.turno || a.tavolo - b.tavolo); if (!ms.length) return '';
     const round = new Map(); ms.forEach(p => { const k = nomeRoundDi(p) || 'Turno ' + p.turno; if (!round.has(k)) round.set(k, []); round.get(k).push(p); });
-    const ris = p => p.stato === 'da_giocare' ? '–' : `<b>${p.golCasa ?? 0}–${p.golOspite ?? 0}</b>${p.rigoriCasa != null ? ` <small>(rig. ${p.rigoriCasa}–${p.rigoriOspite})</small>` : ''}`;
+    const ris = p => p.stato === 'da_giocare' ? '–' : `<b>${p.golCasa ?? 0}–${p.golOspite ?? 0}</b>${p.stato === 'giocata' && sqCome(p) ? ` <small>(${sqCome(p)})</small>` : ''}`;
     return `<div class="card" style="padding:12px"><h3>${FASI[f]}</h3>${[...round].map(([k, l]) => `<p class="muted" style="margin:10px 0 4px;font-weight:700">${esc(k)}</p>${l.map(p => `<div style="padding:4px 0">${esc(nomeLato(p, 'casa'))} ${ris(p)} ${esc(nomeLato(p, 'ospite'))} <small class="muted">· turno ${p.turno}, ${parolaTavolo().toLowerCase()} ${p.tavolo}</small></div>`).join('')}`).join('')}</div>`;
   };
   await dialogo({ titolo: 'Fase finale', larga: true, corpo: `<div class="griglia-gironi">${blocco('eliminazione')}${blocco('consolazione')}</div>`, bottoni: [{ t: 'Chiudi', v: true, cls: 'verde' }] });
@@ -1954,27 +2008,61 @@ function tastoIncontro(p) {
   if (!squadre() || !giocabile(p)) return '';
   const inc = sqDi(p), g = inc && sqPunti(inc), pronto = inc && sqCompleto(inc);
   if (p.stato === 'giocata' && !inc && st.step !== 3) return '';
-  const nota = !inc ? '' : inc.fase === 'sorteggio' || p.stato === 'da_giocare' ? '' : `Gol ${g.golCasa}-${g.golOspite}${inc.primo ? ` · 1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : ''}${inc.fase === 'finita' ? ' · finito' : inc.fase === 'intervallo' ? ' · intervallo' : ''}`;
+  const nota = !inc ? '' : sqTavolino(inc) ? `${esc(squadraDi(p, sqTavolino(inc)).nome)} assente, a tavolino` : inc.fase === 'sorteggio' || p.stato === 'da_giocare' ? '' : `Gol ${g.golCasa}-${g.golOspite}${inc.primo ? ` · 1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : ''}${sqCome(p) && inc.fase === 'finita' ? ` · ${esc(squadraDi(p, latoVincente(p)).nome)}: ${sqCome(p)}` : inc.fase === 'finita' ? ' · finito' : inc.fase === 'intervallo' ? ' · intervallo' : ''}`;
   const testo = p.stato === 'giocata' && st.step !== 3 ? 'Vedi l’incontro' : !pronto ? 'Sorteggio e formazioni' : p.stato === 'da_giocare' ? 'Formazioni pronte ✓' : 'Apri tabellone';
   return `${nota ? `<p class="nota-inc">${nota}</p>` : ''}<button type="button" class="btn largo ${pronto && p.stato !== 'in_corso' ? '' : 'verde'}" data-act="incontro" data-id="${esc(p.id)}">${testo}</button>`;
 }
 // Prima di cominciare ogni squadra deve avere abbastanza convocati: se mancano si aggiungono qui
 async function apriIncontro(id) {
+  const ridotte = new Set(); let assente = null; // squadre che giocano con un giocatore in meno, squadra che non si è presentata
   for (;;) {
     const m = byId(id); if (!m || !giocabile(m) || !squadre()) return;
     if (sqDi(m)?.sorteggio || (sqDi(m) && sqCompleto(m.incontro))) break;
-    const n = sqN(doc.meta), corta = ['casa', 'ospite'].map(l => squadraDi(m, l)).find(s => (s.convocati || []).length < n);
+    const n = sqN(doc.meta), lato = ['casa', 'ospite'].find(l => !ridotte.has(l) && (squadraDi(m, l).convocati || []).length < n), corta = lato && squadraDi(m, lato);
     if (!corta) {
       if (!sqDi(m) && m.stato !== 'da_giocare' && (m.golCasa || m.golOspite) && !await conferma('C’è già un risultato', `Il risultato ${m.golCasa}-${m.golOspite} è stato segnato a mano: con il tabellone si riparte da 0-0.`, 'Apri il tabellone')) return;
       break;
     }
     const c = (corta.convocati || []).length;
-    const r = await dialogo({ titolo: 'Convocati insufficienti', corpo: `<p style="margin:0"><b>${esc(corta.nome)}</b> ha ${c} convocat${c === 1 ? 'o' : 'i'}: ne servono almeno ${n}. Di solito si inseriscono in Torneo Studio, ma puoi aggiungerli anche adesso.</p>`, bottoni: [{ t: 'Annulla', v: false, cls: 'ghost' }, { t: 'Aggiungi giocatori', v: true, cls: 'verde' }] });
+    const r = await dialogo({ titolo: 'Convocati insufficienti', corpo: `<p style="margin:0"><b>${esc(corta.nome)}</b> ha ${c} convocat${c === 1 ? 'o' : 'i'} su ${n}. Aggiungi chi manca${c === n - 1 ? `, oppure la squadra gioca in ${c}: schiera per prima e perde l’ultima partita 0-5` : ''}.</p>`, bottoni: [{ t: 'Annulla', v: false, cls: 'ghost' }, { t: 'Squadra assente', v: 'assente' }, ...(c === n - 1 ? [{ t: `Gioca in ${c}`, v: 'ridotta' }] : []), { t: 'Aggiungi giocatori', v: true, cls: 'verde' }] });
+    if (r === 'assente') { assente = lato; break; }
+    if (r === 'ridotta') { ridotte.add(lato); continue; }
     if (!r || !await aggiungiConvocati(corta.id)) return;
+  }
+  if (assente || ridotte.size) {
+    const m = byId(id), n = sqN(doc.meta); if (!m) return; m.incontro = incontroDi(m);
+    if (assente) { segnaTavolino(m, assente); }
+    else {
+      // Regolamento: la squadra ridotta schiera per prima (come chi perde il sorteggio) e rinuncia all'ultima partita
+      m.incontro.singole[n - 1].assente = ridotte.size > 1 ? 'tutti' : [...ridotte][0]; m.incontro = sqNorm(m.incontro);
+      if (ridotte.size === 1) m.incontro.sorteggio = sqAltro([...ridotte][0]);
+    }
+    sqRiporta(m); touch(m.id); segnaModifica(0);
   }
   incAperto = id; st.tabellone = id; salvaStato(); sqPoppins();
   if (!(history.state && history.state.incontro)) history.pushState({ incontro: 1 }, '');
   disegnaIncontro();
+}
+// Vittoria a tavolino: la squadra assente perde tutte le partite 0-5
+function segnaTavolino(m, lato) { const k = sqNuovo(m, sqN(doc.meta)); k.singole.forEach(s => { s.assente = lato; }); k.fase = 'finita'; m.incontro = sqNorm(k); }
+async function squadraAssente() {
+  const id = incAperto, m = byId(id); if (!m || soloLettura(m)) return;
+  const r = await scegliTra('Quale squadra è assente?', ['casa', 'ospite'].map(l => ({ id: l, nome: squadraDi(m, l).nome })), { nota: `Perde l’incontro 0-${sqN(doc.meta)} a tavolino, con 0-5 in ogni partita.` });
+  if (!r || !r.id || incAperto !== id) return;
+  cambiaIncontro((k, x) => segnaTavolino(x, r.id), 0);
+}
+// Parità in eliminazione, dopo la differenza reti: primo gol nel supplementare, poi tiri piazzati tra due giocatori
+function golOro(lato) { cambiaIncontro((k, x) => { k.oro = lato; delete k.tiratori; delete x.rigoriCasa; delete x.rigoriOspite; }, 0); }
+function togliSpareggio() { cambiaIncontro((k, x) => { delete k.oro; delete k.tiratori; delete x.rigoriCasa; delete x.rigoriOspite; }, 0); }
+async function tiriPiazzati() {
+  const id = incAperto, m = byId(id), inc = m && sqDi(m); if (!inc || soloLettura(m)) return;
+  const campo = l => { const s = squadraDi(m, l), v = inc.singole.map((x, i) => sqManca(x, l) ? null : sqInCampo(inc, i, l)).filter(Boolean);
+    return `<div class="griglia-2"><label class="campo"><span>${esc(s.nome)}: chi tira</span><select name="t-${l}">${v.map(g => `<option value="${esc(g)}">${esc(sqNomeG(s, g))}</option>`).join('')}</select></label><label class="campo"><span>Gol segnati</span><input type="number" inputmode="numeric" min="0" name="g-${l}" value=""></label></div>`; };
+  const val = (w, k) => $(`[name="${k}"]`, w).value, num = (w, l) => parseInt(val(w, 'g-' + l), 10);
+  const r = await dialogo({ titolo: 'Tiri piazzati', corpo: `<p class="muted" style="margin:0">Un giocatore per squadra, scelto dal capitano tra quelli in campo.</p>${campo('casa')}${campo('ospite')}`,
+    bottoni: [{ t: 'Annulla', v: null, cls: 'ghost' }, { t: 'Salva', cls: 'verde', verifica: w => !(num(w, 'casa') >= 0) || !(num(w, 'ospite') >= 0) ? 'Scrivi i gol di tutti e due' : num(w, 'casa') === num(w, 'ospite') ? 'Ci vuole un vincitore' : null, v: w => ({ casa: num(w, 'casa'), ospite: num(w, 'ospite'), tiratori: { casa: val(w, 't-casa'), ospite: val(w, 't-ospite') } }) }] });
+  if (!r || incAperto !== id) return;
+  cambiaIncontro((k, x) => { delete k.oro; k.tiratori = r.tiratori; x.rigoriCasa = r.casa; x.rigoriOspite = r.ospite; }, 0);
 }
 async function aggiungiConvocati(pid) {
   const s = pmap.get(pid)?.p; if (!s) return false;
@@ -2017,14 +2105,18 @@ function htmlIncontro(m) {
   const cta = (act, testo, extra = '') => `<button type="button" class="sq-cta" data-act="${act}" ${extra}>${testo}</button>`;
   const squadra = l => `<div class="sq-sq">${S[l].logo ? `<img src="${esc(S[l].logo)}" alt="">` : ''}<b>${esc(S[l].nome)}</b><i style="background:${sqColore(S[l])}"></i>${riserve(l) && f !== 'sorteggio' ? `<small>Cambi ${sqCambi(inc, l).length}/2</small>` : ''}</div>`;
   const primo = inc.primo ? `1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : '';
-  const pariKo = m.fase !== 'gironi' && p.casa === p.ospite;
+  const pariKo = m.fase !== 'gironi' && p.casa === p.ospite, vince = latoVincente(m), spareggio = f === 'finita' && avviata && pariKo && !vince, tav = sqTavolino(inc);
+  const regole = sqCorta(inc) && p.golCasa !== p.golOspite ? `<b>${esc(S[sqCorta(inc)].nome)}</b> ha giocato con un giocatore in meno e non può passare per differenza reti.` : '<b>Parità anche nella differenza reti.</b>';
   const statoTxt = !inc.sorteggio && f === 'sorteggio' ? '<b>Chi ha vinto il sorteggio?</b>'
     : pr ? `Tocca a <b>${esc(S[pr.lato].nome)}</b>`
+    : tav ? `<b>${esc(S[tav].nome)} assente.</b> Vittoria a tavolino di ${esc(S[sqAltro(tav)].nome)}.`
     : !avviata ? '<b>Formazioni pronte.</b> I gol si segnano dopo l’avvio del turno.'
-    : f === 'primo' ? (tempoUnico(m) ? 'Tempo unico' : 'Primo tempo') : f === 'intervallo' ? `Intervallo · ${primo}${riserve('casa') || riserve('ospite') ? '<br>Per un cambio tocca il giocatore che esce' : ''}`
-    : f === 'secondo' ? `Secondo tempo${primo ? ' · ' + primo : ''}` : `Partita finita${primo ? ' · ' + primo : ''}${pariKo && !latoVincente(m) ? '<br><b>Pareggio: segna i rigori nella pagina dei gol</b>' : isInt(m.rigoriCasa) ? ` · rigori ${m.rigoriCasa}-${m.rigoriOspite}` : ''}`;
+    : spareggio ? `${regole}<br>Supplementare su tutti i tavoli: vince chi segna il primo gol.`
+    : f === 'primo' ? (tempoUnico(m) ? 'Tempo unico' : 'Primo tempo') : f === 'intervallo' ? `Intervallo · ${primo}${riserve('casa') || riserve('ospite') ? `<br>Per un cambio tocca il giocatore che esce, al massimo 2 per squadra${inc.sorteggio ? `. Decide per prima <b>${esc(S[inc.sorteggio].nome)}</b>` : ''}` : ''}`
+    : f === 'secondo' ? `Secondo tempo${primo ? ' · ' + primo : ''}` : `Partita finita${primo ? ' · ' + primo : ''}${pariKo && vince ? `<br>Passa <b>${esc(S[vince].nome)}</b>, ${sqCome(m)}` : ''}`;
   const nome = (i, l) => {
     const id = sqInCampo(inc, i, l), tit = inc.singole[i][l], attivo = pr && pr.i === i && pr.lato === l;
+    if (inc.singole[i].assente) return `<div class="sq-nome vuoto">${sqManca(inc.singole[i], l) ? 'Assente' : id ? esc(sqNomeG(S[l], id)) : 'A tavolino'}</div>`;
     const dentro = id ? esc(sqNomeG(S[l], id)) + (id !== tit ? `<small>per ${esc(sqNomeG(S[l], tit))}</small>` : '') : attivo ? 'Scegli' : '—';
     const act = attivo && !leggi ? 'incScegli' : ultima && ultima.i === i && ultima.lato === l ? 'incCambiaScelta' : f === 'intervallo' && !leggi && riserve(l) ? 'incCambio' : '';
     const cls = `sq-nome ${id ? '' : 'vuoto'} ${attivo ? 'attivo' : ''}`;
@@ -2033,17 +2125,20 @@ function htmlIncontro(m) {
   const gol = (i, l) => {
     if (f === 'sorteggio' || !avviata) return '';
     const s = inc.singole[i], v = l === 'casa' ? s.golCasa : s.golOspite, w = l === 'casa' ? s.golOspite : s.golCasa, su = v > w ? 'su' : '', chi = esc(sqNomeG(S[l], sqInCampo(inc, i, l)));
-    return gioca ? `<div class="sq-g ${su}"><button type="button" data-act="incGol" data-n="${i}" data-lato="${l}" data-d="-1" aria-label="Togli un gol a ${chi}" ${v ? '' : 'disabled'}>−</button><span>${v}</span><button type="button" class="piu" data-act="incGol" data-n="${i}" data-lato="${l}" data-d="1" aria-label="Aggiungi un gol a ${chi}">+</button></div>` : `<div class="sq-g solo ${su}"><span>${v}</span></div>`;
+    return gioca && !s.assente ? `<div class="sq-g ${su}"><button type="button" data-act="incGol" data-n="${i}" data-lato="${l}" data-d="-1" aria-label="Togli un gol a ${chi}" ${v ? '' : 'disabled'}>−</button><span>${v}</span><button type="button" class="piu" data-act="incGol" data-n="${i}" data-lato="${l}" data-d="1" aria-label="Aggiungi un gol a ${chi}">+</button></div>` : `<div class="sq-g solo ${su}"><span>${v}</span></div>`;
   };
   const piede = leggi ? cta('incScheda', 'Vedi la scheda')
     : f === 'sorteggio' && !inc.sorteggio ? cta('incSorteggio', esc(S.casa.nome), 'data-lato="casa"') + cta('incSorteggio', esc(S.ospite.nome), 'data-lato="ospite"')
     : pr ? cta('incScegli', `Scegli ${pr.avversario ? 'l’avversario' : 'il giocatore'} · partita ${pr.i + 1}`)
     : !avviata ? cta('incChiudi', 'Torna agli incontri')
+    : spareggio ? cta('incOro', `Primo gol: ${esc(S.casa.nome)}`, 'data-lato="casa"') + cta('incOro', `Primo gol: ${esc(S.ospite.nome)}`, 'data-lato="ospite"')
     : f === 'primo' && !tempoUnico(m) ? cta('incFase', 'Fine primo tempo', 'data-f="intervallo"') : f === 'intervallo' ? cta('incFase', 'Inizia secondo tempo', 'data-f="secondo"')
     : f === 'finita' ? cta('incConcludi', 'Concludi e salva') : cta('incFase', 'Fine partita', 'data-f="finita"');
-  const altro = leggi ? '' : (inc.sorteggio && f === 'sorteggio' && !fatte ? tasto('incRisorteggia', 'Cambia sorteggio') : '')
+  const altro = leggi ? '' : (inc.sorteggio && f === 'sorteggio' && !fatte && !sqCorta(inc) ? tasto('incRisorteggia', 'Cambia sorteggio') : '')
+    + (f === 'sorteggio' && !fatte ? tasto('incTavolino', 'Squadra assente') : '') + (spareggio ? tasto('incRigori', 'Nessun gol: tiri piazzati') : '')
+    + (f === 'finita' && pariKo && (inc.oro || isInt(m.rigoriCasa)) ? tasto('incTogliSpareggio', 'Correggi lo spareggio') : '')
     + (f === 'intervallo' && !inc.cambi.length ? tasto('incFase', 'Torna al primo tempo', '', 'data-f="primo"') : '')
-    + (f === 'finita' ? tasto('incScheda', 'Vedi la scheda') + tasto('incFase', 'Correggi i gol', '', `data-f="${tempoUnico(m) ? 'primo' : 'secondo'}"`) : '')
+    + (f === 'finita' && !spareggio ? tasto('incScheda', 'Vedi la scheda') : '') + (f === 'finita' && !tav ? tasto('incFase', 'Correggi i gol', '', `data-f="${tempoUnico(m) ? 'primo' : 'secondo'}"`) : '')
     + (avviata && f !== 'finita' && f !== 'sorteggio' ? tasto('incConcludi', 'Concludi e salva') : '') + (inc.sorteggio || sqCompleto(inc) ? tasto('incAzzera', 'Azzera', 'rosso') : '');
   return `<div class="sq-sx"><div class="sq-testa"><div class="sq-barra"><button type="button" class="btn" data-act="incChiudi" aria-label="Torna indietro">←</button><span>Incontro ${m.tavolo} · ${esc(etichettaPartita(m))}</span><output id="sq-tempo"></output></div>
     <div class="sq-punti">${squadra('casa')}<div class="sq-ris"><b>${p.casa} - ${p.ospite}</b><small>Gol ${p.golCasa}-${p.golOspite}</small></div>${squadra('ospite')}</div><p class="sq-stato" aria-live="polite">${statoTxt}</p></div>
@@ -2107,7 +2202,7 @@ function faseIncontro(f) {
     if (f === 'primo' && !k.cambi.length) k.primo = null;
     k.fase = f;
   }, 0);
-  if (f === 'finita') mostraScheda(id);
+  const m = byId(id); if (f === 'finita' && (m.fase === 'gironi' || latoVincente(m))) mostraScheda(id);
 }
 async function mostraScheda(id) {
   const m = byId(id); if (!m || !sqDi(m)) return;
@@ -2120,11 +2215,14 @@ async function concludiIncontro() {
   const id = incAperto, m = byId(id), inc = m && sqDi(m); if (!inc) return;
   if (inc.fase !== 'finita' && !await conferma('L’incontro non è finito', 'Vuoi concluderlo adesso e salvare il risultato che vedi?', 'Concludi e salva')) return;
   if (incAperto !== id) return;
-  cambiaIncontro(k => { k.fase = 'finita'; }, 0); chiudiIncontro(); toast('Incontro salvato');
+  cambiaIncontro(k => { k.fase = 'finita'; }, 0);
+  if (m.fase !== 'gironi' && !latoVincente(m)) { toast('Parità: serve lo spareggio', 'warn'); return; }
+  chiudiIncontro(); toast('Incontro salvato');
 }
 async function azzeraIncontro() {
   const id = incAperto; if (!await conferma('Azzerare l’incontro?', 'Si cancellano sorteggio, accoppiamenti, gol e cambi. Squadre e convocati restano.', 'Azzera', 'rosso') || incAperto !== id) return;
   cambiaIncontro((k, m) => { m.incontro = sqNuovo(m, sqN(doc.meta)); delete m.rigoriCasa; delete m.rigoriOspite; }, 0);
+  const m = byId(id); if (['casa', 'ospite'].some(l => (squadraDi(m, l).convocati || []).length < sqN(doc.meta))) chiudiIncontro(); // riaprendolo si richiede chi manca
 }
 // Storico: tutti gli incontri finiti, si riapre la scheda
 async function storicoIncontri() {
@@ -2537,6 +2635,7 @@ const AZIONI = {
   incontro: el => apriIncontro(el.dataset.id),
   incChiudi: chiudiIncontro, incConcludi: concludiIncontro, incAzzera: azzeraIncontro, incScheda: () => mostraScheda(incAperto),
   incSorteggio: el => cambiaIncontro(k => { if (!sqFatte(k)) k.sorteggio = el.dataset.lato; }),
+  incOro: el => golOro(el.dataset.lato), incRigori: tiriPiazzati, incTogliSpareggio: togliSpareggio, incTavolino: squadraAssente,
   incRisorteggia: () => cambiaIncontro(k => { if (!sqFatte(k)) k.sorteggio = null; }),
   incScegli: () => scegliGiocatore(false), incCambiaScelta: () => scegliGiocatore(true),
   incCambio: el => cambioGiocatore(+el.dataset.n, el.dataset.lato),
