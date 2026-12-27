@@ -275,7 +275,7 @@ function leggiTorneo(d) {
     partite: toArr(d.partite).map(p => ({
       id: String(p.id), fase: FASI[p.fase] ? p.fase : 'gironi', gironeId: p.gironeId == null ? null : String(p.gironeId),
       turno: num(p.turno) || 1, tavolo: num(p.tavolo) || 1, casaId: p.casaId || null, ospiteId: p.ospiteId || null,
-      stato: p.stato || 'da_giocare', golCasa: num(p.golCasa), golOspite: num(p.golOspite), rigoriCasa: num(p.rigoriCasa), rigoriOspite: num(p.rigoriOspite), incontro: sqNorm(p.incontro)
+      stato: p.stato || 'da_giocare', golCasa: num(p.golCasa), golOspite: num(p.golOspite), rigoriCasa: num(p.rigoriCasa), rigoriOspite: num(p.rigoriOspite), incontro: sqNorm(p.incontro), referto: p.stato === 'in_corso' && p.referto || null
     }))
   };
   const sl = d.studio && d.studio.slot;
@@ -380,10 +380,11 @@ function vista() {
   if (t && t.finito && (live.passo === 2 || Date.now() < fineFino)) return { tipo: 'timer', turno };
   if (appenaFinito && Date.now() < appenaFinito.fino && T.includes(appenaFinito.turno)) return { tipo: 'risultati', turno: appenaFinito.turno };
   const ms = partiteTurno(turno).filter(giocabile);
-  if ((ok && live.passo === 3) || (ms.length && ms.every(p => p.stato === 'giocata')) || (!ok && ms.some(p => p.stato === 'in_corso'))) return { tipo: 'risultati', turno };
+  if ((ok && live.passo === 3) || (ms.length && ms.every(p => p.stato === 'giocata' || p.referto === 'atteso')) || (!ok && ms.some(p => p.stato === 'in_corso'))) return { tipo: 'risultati', turno };
   return { tipo: 'partite', turno };
 }
 function htmlPartita(p, conGol) {
+  if (p.referto) conGol = false; // il risultato arriva dal referto cartaceo
   const v = conGol && p.stato === 'giocata' ? vincente(p) : null, rig = p.golCasa === p.golOspite && isInt(p.rigoriCasa) && isInt(p.rigoriOspite);
   const lato = (l, i) => {
     const id = l === 'casa' ? p.casaId : p.ospiteId, gol = l === 'casa' ? p.golCasa : p.golOspite, r = l === 'casa' ? p.rigoriCasa : p.rigoriOspite;
@@ -406,7 +407,7 @@ function disegna() {
     } else {
       const ris = v.tipo === 'risultati', c = verticale ? (n <= 6 ? 1 : 2) : n <= 4 ? 1 : n <= 10 ? 2 : n <= 18 ? 3 : 4, e = campione('eliminazione'), k = campione('consolazione');
       const tutte = doc.partite.every(p => p.stato === 'giocata');
-      html = testa(v.turno, ris ? 'Risultati' : 'Ai tavoli')
+      html = testa(v.turno, ris ? (ms.some(p => p.referto) ? 'In attesa dei risultati' : 'Risultati') : doc.squadre ? 'Ai campi' : 'Ai tavoli')
         + (ris && tutte && e ? `<div class="campione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><div><small>Vince il torneo</small>${esc(e)}${k ? `<small>Consolazione: ${esc(k)}</small>` : ''}</div></div>` : '')
         + `<div class="griglia ${c === 1 && !verticale ? 'riga' : ''}" style="--c:${c}">${ms.map(p => htmlPartita(p, ris)).join('')}</div>`;
     }

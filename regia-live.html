@@ -805,21 +805,25 @@ function nomeDi(id) { return id ? (pmap.get(id)?.p.nome || id) : 'Da determinare
 function clubDi(id) { return id ? (pmap.get(id)?.p.club || '') : ''; }
 function turni() { return [...new Set(doc.partite.map(p => p.turno))].sort((a, b) => a - b); }
 function partiteTurno(t) { return doc.partite.filter(p => p.turno === t).sort((a, b) => a.tavolo - b.tavolo || a.id.localeCompare(b.id)); }
+// Finita sul campo ma con il referto ancora da registrare in Torneo Studio (SPEC § 11.6)
+const inAttesaReferto = p => p.stato === 'in_corso' && p.referto === 'atteso';
+const conclusa = p => p.stato === 'giocata' || inAttesaReferto(p);
+const refertiAttesi = () => doc.partite.filter(inAttesaReferto);
 function statoTurno(t) {
   const ms = partiteTurno(t); if (!ms.length) return 'vuoto';
-  if (ms.every(p => p.stato === 'giocata')) return 'giocato';
-  if (ms.some(p => p.stato === 'in_corso')) return 'in_corso';
-  if (ms.filter(giocabile).length && ms.filter(giocabile).every(p => p.stato === 'giocata')) return 'giocato';
+  if (ms.every(conclusa)) return 'giocato';
+  if (ms.some(p => p.stato === 'in_corso' && !conclusa(p))) return 'in_corso';
+  if (ms.filter(giocabile).length && ms.filter(giocabile).every(conclusa)) return 'giocato';
   if (!ms.some(giocabile)) return 'attesa';
   return 'da_giocare';
 }
 function turnoAperto(t) { const s = statoTurno(t); return s === 'da_giocare' || s === 'in_corso' || s === 'attesa'; }
 function primoTurnoUtile() {
   const T = turni(); if (!T.length) return null;
-  return T.find(t => partiteTurno(t).some(p => giocabile(p) && p.stato !== 'giocata')) ?? T.find(turnoAperto) ?? T[T.length - 1];
+  return T.find(t => partiteTurno(t).some(p => giocabile(p) && !conclusa(p))) ?? T.find(turnoAperto) ?? T[T.length - 1];
 }
 function prossimoTurno(cur) {
-  const pronto = turni().find(t => t !== cur && partiteTurno(t).some(p => giocabile(p) && p.stato !== 'giocata'));
+  const pronto = turni().find(t => t !== cur && partiteTurno(t).some(p => giocabile(p) && !conclusa(p)));
   if (pronto != null) return pronto;
   const T = turni().filter(t => t !== cur && (turnoAperto(t)));
   const dopo = T.filter(t => t > cur);
@@ -932,7 +936,9 @@ async function fbPut(percorso, valore) {
 function unisciRemoto(remoto) {
   const toccate = new Set(st.toccate), eliminate = new Set(st.eliminate);
   const locali = new Map(doc.partite.map(p => [p.id, p]));
-  const partite = remoto.partite.filter(p => !eliminate.has(p.id)).map(p => (toccate.has(p.id) && locali.has(p.id)) ? locali.get(p.id) : p);
+  // Un risultato già registrato in Torneo Studio non si perde: il tablet non lo riporta a "in attesa del referto"
+  const daStudio = p => p.stato === 'giocata' && locali.get(p.id).stato === 'in_corso' && !!locali.get(p.id).referto;
+  const partite = remoto.partite.filter(p => !eliminate.has(p.id)).map(p => (toccate.has(p.id) && locali.has(p.id) && !daStudio(p)) ? locali.get(p.id) : p);
   const presenti = new Set(partite.map(p => p.id));
   doc.partite.forEach(p => { if (toccate.has(p.id) && !presenti.has(p.id)) partite.push(p); });
   remoto.partite = partite;
@@ -1088,6 +1094,7 @@ function faseFinaleDaChiedere() { return doc.gironi.length > 0 && gironiConclusi
 function tempiUguali() { const m = doc.meta; return (m.durataTempoEliminazioneMinuti || m.durataTempoMinuti) === m.durataTempoMinuti && (m.tempiPerPartitaEliminazione || m.tempiPerPartita) === m.tempiPerPartita; }
 function riempiTavoli(t) {
   if (t == null || t !== primoTurnoUtile() || statoTurno(t) !== 'da_giocare') return 0;
+  if (refertiAttesi().length) return 0; // mancano dei risultati: il calendario resta com'è
   const nT = doc.meta.numeroTavoli, uguali = tempiUguali(), prima = turni(), ora = new Map(prima.map(x => [x, orarioTurno(x)])), cambiati = new Set();
   const soloKo = u => { const ms = partiteTurno(u); return ms.length > 0 && ms.every(p => p.fase !== 'gironi'); };
   const tavoliLiberi = u => { const presi = new Set(partiteTurno(u).map(p => p.tavolo)), out = []; for (let k = 1; k <= nT; k++) if (!presi.has(k)) out.push(k); return out; };
@@ -1372,8 +1379,8 @@ function fineFase() {
   segnaleFine();
   if (t.i >= f.length - 1) {
     t.running = false; t.rest = 0; t.finito = true; salvaStato(); aggiornaTimer(true);
-    toast('Fine partita! Inserisci i risultati');
-    if (prefs.autoRisultati && st.step === 2) setTimeout(() => { if (st && st.step === 2 && st.timer.finito) { st.step = 3; salvaStato(); render(); } }, 2500);
+    toast(aReferti() ? 'Fine partita! Raccogli i referti' : 'Fine partita! Inserisci i risultati');
+    if (prefs.autoRisultati && st.step === 2 && !aReferti()) setTimeout(() => { if (st && st.step === 2 && st.timer.finito) { st.step = 3; salvaStato(); render(); } }, 2500);
     return;
   }
   t.i++; t.avviso60 = false;
@@ -1581,6 +1588,7 @@ const conferma = (titolo, testo, ok = 'Conferma', cls = 'verde') => dialogo({ ti
 function render() {
   if (!doc || !st) return;
   if (st.step === 4) st.step = 1;
+  if (st.step > 1 && aReferti()) { if (statoTurno(st.turno) !== 'in_corso') st.step = 1; else if (st.step === 3) st.step = 2; }
   $('#top-turno').textContent = st.turno ? 'Turno ' + st.turno : 'Regia Live'; $('#top-nome').textContent = doc.meta.nome;
   const soloTimer = st.step === 2;
   document.body.classList.toggle('solo-timer', soloTimer);
@@ -1597,6 +1605,7 @@ function passoAccessibile(n) {
   if (!st.turno) return n === 1;
   const avviato = partiteTurno(st.turno).some(p => p.stato !== 'da_giocare');
   if (n === 1) return true;
+  if (aReferti()) return n === 2 && statoTurno(st.turno) === 'in_corso';
   if (n === 2 || n === 3) return avviato;
   return false;
 }
@@ -1645,11 +1654,11 @@ function htmlPreTurno() {
     if (!lista.length) { if (!squadre()) schede += `<div class="tavolo libero"><div class="numero"><small>Tavolo</small>${k}</div><div class="dentro">Libero</div></div>`; continue; }
     for (const p of lista) {
       const lv = p.stato === 'giocata' ? latoVincente(p) : null, vc = lv === 'casa', vo = lv === 'ospite';
-      const gol = (g, r) => p.stato !== 'da_giocare' ? `<span class="ris">${p.golCasa === p.golOspite && r != null && !sqDi(p) ? `<small>rigori ${r}</small>` : ''}${g ?? 0}</span>` : '';
+      const gol = (g, r) => p.stato !== 'da_giocare' && !(p.stato === 'in_corso' && p.referto) ? `<span class="ris">${p.golCasa === p.golOspite && r != null && !sqDi(p) ? `<small>rigori ${r}</small>` : ''}${g ?? 0}</span>` : '';
       schede += `<div class="tavolo">
         ${htmlNumero(p)}
         <div class="dentro">
-          <div class="tavolo-testa"><span class="fase-lbl">${esc(etichettaPartita(p))}</span>${p.stato === 'in_corso' ? `<span class="stato ${p.stato}">${STATI[p.stato]}</span>` : ''}
+          <div class="tavolo-testa"><span class="fase-lbl">${esc(etichettaPartita(p))}</span>${p.stato === 'in_corso' ? `<span class="stato ${inAttesaReferto(p) ? '' : p.stato}">${inAttesaReferto(p) ? 'Referto da registrare' : STATI[p.stato]}</span>` : ''}
             <button type="button" class="btn piccolo ghost icona" data-act="modifica" data-id="${esc(p.id)}" aria-label="Cambia giocatori o tavolo" title="Cambia giocatori o tavolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></button></div>
           <div class="riga-chi">${htmlChi(p.casaId, vc ? 'vince' : '', nomeLato(p, 'casa'))}${gol(p.golCasa, p.rigoriCasa)}</div>
           <div class="contro">contro</div>
@@ -1663,7 +1672,9 @@ function htmlPreTurno() {
   let avviso = '';
   if (inAttesa && nGiocabili && stato !== 'giocato') avviso = `<p class="nota">${inAttesa} partit${inAttesa === 1 ? 'a' : 'e'} senza partecipanti: verranno saltate.</p>`;
   const pronta = faseFinalePronta(), turnoPronto = nGiocabili ? null : prossimoTurno(t);
-  if (!nGiocabili) avviso = `<p class="nota">${pronta ? 'I partecipanti si inseriscono da soli quando arrivano i risultati precedenti.' : 'Partecipanti non ancora determinati: genera il tabellone della fase finale.'}</p>`;
+  const attesi = refertiAttesi(), qui = attesi.filter(p => p.turno === t).length;
+  if (!nGiocabili && attesi.length) avviso = '';
+  else if (!nGiocabili) avviso = `<p class="nota">${pronta ? 'I partecipanti si inseriscono da soli quando arrivano i risultati precedenti.' : 'Partecipanti non ancora determinati: genera il tabellone della fase finale.'}</p>`;
   let extra = '';
   const champ = campione('eliminazione');
   if (champ) extra += `<div class="campione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><div><small class="muted">Vince il torneo</small><b>${esc(nomeDi(champ))}</b>${campione('consolazione') ? `<small class="muted">Consolazione: ${esc(nomeDi(campione('consolazione')))}</small>` : ''}</div></div>`;
@@ -1672,15 +1683,18 @@ function htmlPreTurno() {
   if (stato === 'giocato') {
     const nx = prossimoTurno(t);
     cta = (nx != null ? `<button type="button" class="cta" data-act="turnoSuccessivo">Turno ${nx} →</button>` : '')
-      + `<button type="button" class="cta secondaria" data-act="passo" data-n="3">Correggi i risultati</button>`;
+      + (!aReferti() ? `<button type="button" class="cta secondaria" data-act="passo" data-n="3">Correggi i risultati</button>` : qui ? `<button type="button" class="cta secondaria" data-act="riapriTurno">Riapri il turno</button>` : '');
   }
   else if (stato === 'in_corso') cta = `<button type="button" class="cta" data-act="riprendiTurno"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Riprendi turno</button>`;
-  else if (!nGiocabili && pronta) cta = turnoPronto != null && statoTurno(turnoPronto) !== 'attesa' ? `<button type="button" class="cta" data-act="turnoSuccessivo">Turno ${turnoPronto} →</button>` : '';
+  else if (!nGiocabili && attesi.length && (turnoPronto == null || statoTurno(turnoPronto) === 'attesa')) cta = `<button type="button" class="cta" data-act="aggiornaCloud">Controlla i risultati</button>`;
+  else if (!nGiocabili && (pronta || attesi.length)) cta = turnoPronto != null && statoTurno(turnoPronto) !== 'attesa' ? `<button type="button" class="cta" data-act="turnoSuccessivo">Turno ${turnoPronto} →</button>` : '';
   else if (!nGiocabili) cta = `<button type="button" class="cta" data-act="faseFinale">Genera fase finale</button>`;
   else cta = `<button type="button" class="cta" data-act="avviaTurno"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Avvia turno</button>`;
   const tempi = fasiTimer().filter(f => f.tipo === 'tempo'), cambia = turni().length > 1 ? '<button type="button" class="btn ghost" data-act="cambiaTurno">Cambia turno</button>' : '';
-  const guida = stato === 'giocato' ? htmlGuida('Turno finito', 'Ecco i risultati.', cambia)
-    : stato === 'in_corso' ? htmlGuida('Turno in corso', 'Riprendi per tornare al tempo e ai gol.')
+
+  const guida = stato === 'giocato' ? htmlGuida('Turno finito', qui ? 'I risultati arrivano da Torneo Studio.' : 'Ecco i risultati.', cambia)
+    : stato === 'in_corso' ? htmlGuida('Turno in corso', aReferti() ? 'Riprendi per tornare al timer.' : 'Riprendi per tornare al tempo e ai gol.')
+    : !nGiocabili && attesi.length ? htmlGuida('In attesa dei risultati', 'Le squadre compaiono qui appena li pubblichi da Torneo Studio.', cambia)
     : !nGiocabili ? htmlGuida('In attesa dei giocatori', 'Dipende dai risultati delle partite precedenti.', cambia)
     : htmlGuida(!squadre() ? 'Tutti ai tavoli' : vivo() ? 'Sorteggio e formazioni' : 'Squadre ai campi', `${squadre() ? `${nGiocabili} incontr${nGiocabili === 1 ? 'o' : 'i'} da ${sqN(doc.meta)} partite` : `${nGiocabili} partit${nGiocabili === 1 ? 'a' : 'e'}`}, ${tempi.length === 1 ? 'un tempo' : tempi.length + ' tempi'} da ${Math.round(tempi[0].sec / 60)} minut${Math.round(tempi[0].sec / 60) === 1 ? 'o' : 'i'}. Quando siete pronti, avvia il turno.`, cambia);
   return guida + avviso + extra + `<div class="tavoli">${schede}</div>` + (cta ? `<div class="piede">${cta}</div>` : '');
@@ -1698,7 +1712,7 @@ function htmlTimer() {
         <div class="digits" id="digits">00:00</div>
         <div class="progress" aria-hidden="true"><i id="barra"></i></div>
       </div>
-      <div class="comandi"><div class="comandi spazio">${COMANDI_TIMER}</div><button type="button" class="btn chiaro" data-act="passo" data-n="3">${squadre() ? 'Inserisci i risultati' : 'Segna i gol'} →</button></div>
+      <div class="comandi"><div class="comandi spazio">${COMANDI_TIMER}</div>${aReferti() ? '<button type="button" class="btn chiaro" data-act="concludiTurno">Concludi il turno →</button>' : `<button type="button" class="btn chiaro" data-act="passo" data-n="3">${squadre() ? 'Inserisci i risultati' : 'Segna i gol'} →</button>`}</div>
     </section>`;
 }
 /* --- Passo 3: Scheda risultati +/- --- */
@@ -1751,7 +1765,7 @@ async function avviaTurno() {
     }
     st.vivo = t;
   }
-  ms.forEach(p => { if (p.stato === 'da_giocare') { p.stato = 'in_corso'; p.golCasa = 0; p.golOspite = 0; sqRiporta(p); touch(p.id); } });
+  ms.forEach(p => { if (p.stato === 'da_giocare') { p.stato = 'in_corso'; p.golCasa = 0; p.golOspite = 0; if (aReferti()) p.referto = 'campo'; else { delete p.referto; sqRiporta(p); } touch(p.id); } });
   // Con lo Schermo Live acceso il timer grande è là: sul tablet si va subito ai gol
   st.step = dalVivo || golSubito() ? 3 : 2; timerReset(0); timerAvvia(); if (st.step === 2) entraSchermoIntero();
   segnaModifica(0); render(); scrollTo({ top: 0 });
@@ -1760,7 +1774,7 @@ async function avviaTurno() {
 }
 function riprendiTurno() {
   if (st.timer.turno !== st.turno) timerReset(0);
-  st.step = golSubito() || (squadre() && st.timer.finito) ? 3 : 2; salvaStato(); if (st.step === 2) entraSchermoIntero(); render(); tieniAcceso();
+  st.step = golSubito() || (squadre() && st.timer.finito && !aReferti()) ? 3 : 2; salvaStato(); if (st.step === 2) entraSchermoIntero(); render(); tieniAcceso();
   const m = vivo() && partiteTurno(st.turno).find(p => giocabile(p) && p.stato === 'in_corso'); if (m) apriIncontro(m.id);
 }
 function cambiaGol(id, lato, d) {
@@ -1833,6 +1847,26 @@ async function confermaTurno() {
   const sup = postiSuperati(), chiave = x => [x.m.id, x.ora, x.giusto].join('|'); st.superati = sup.map(chiave); salvaStato();
   const nuovi = sup.filter(x => !giaSegnalati.has(chiave(x)));
   if (nuovi.length) await dialogo({ titolo: 'Una partita successiva è già stata giocata', corpo: `<p style="margin:0 0 10px">Con i risultati corretti cambia chi doveva giocarla:</p>${nuovi.map(x => `<p style="margin:0 0 8px"><b>${esc(etichettaPartita(x.m))}</b> (turno ${x.m.turno}): c'è ${esc(nomeDi(x.ora))}, dovrebbe esserci <b>${esc(nomeDi(x.giusto))}</b>.</p>`).join('')}<p style="margin:0">Non l'ho cambiata da sola: se serve, vai a quel turno, premi ✎ sulla partita e poi correggi il risultato.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] });
+}
+/* Più incontri insieme: a fine turno si consegnano i referti e i risultati si scrivono in Torneo Studio.
+   Qui il turno si chiude soltanto, e si passa al successivo */
+async function concludiTurno() {
+  const t = st.turno, tm = st.timer;
+  if (!tm.finito && !await conferma('Il tempo non è finito', `Vuoi concludere lo stesso il turno ${t}? Il timer si ferma.`, 'Concludi')) return;
+  if (!doc || !st || st.turno !== t || st.step !== 2 || !aReferti()) return;
+  partiteTurno(t).forEach(p => { if (p.stato === 'in_corso' && !conclusa(p)) { p.referto = 'atteso'; touch(p.id); } });
+  tm.running = false; tm.finito = true; tm.rest = 0; tm.cdEnd = 0;
+  avanzaTabellone(); faseFinaleAutomatica();
+  const nx = prossimoTurno(t); if (nx != null) { st.turno = nx; timerReset(0); }
+  st.step = 1; preparaTurno(); segnaModifica(0); render(); scrollTo({ top: 0 });
+  toast(`Turno ${t} concluso: registra i referti in Torneo Studio`);
+}
+async function riapriTurno() {
+  const t = st.turno;
+  if (!await conferma('Riapri il turno', `Il turno ${t} torna in corso e il timer riparte dall'inizio.`, 'Riapri')) return;
+  if (!doc || !st || st.turno !== t || st.step !== 1) return;
+  partiteTurno(t).filter(inAttesaReferto).forEach(p => { p.referto = 'campo'; touch(p.id); });
+  timerReset(0); st.step = 2; segnaModifica(0); render();
 }
 function turnoSuccessivo() {
   const nx = prossimoTurno(st.turno); if (nx == null) return;
@@ -1979,6 +2013,8 @@ const luogo = k => squadre() ? 'Campi ' + campiDi(k) : 'Tavolo ' + k;
 const htmlNumero = p => squadre() ? `<div class="numero campi"><small>Campi</small>${campiDi(p.tavolo)}</div>` : `<div class="numero"><small>Tavolo</small>${p.tavolo}</div>`;
 // In tutto il torneo si gioca sempre un solo incontro per volta
 function unIncontroPerVolta() { const visti = new Set(); return doc.partite.length > 0 && doc.partite.every(p => !visti.has(p.turno) && visti.add(p.turno)); }
+// Più incontri insieme: la Regia fa solo da timer, i risultati arrivano dai referti cartacei tramite Torneo Studio
+const aReferti = () => squadre() && doc.partite.length > 0 && !unIncontroPerVolta();
 // Una volta cominciato dal vivo, il turno resta dal vivo anche se lo schermo si scollega
 const vivo = () => squadre() && unIncontroPerVolta() && (spia.acceso || st.vivo === st.turno);
 const golSubito = () => squadre() ? vivo() : spia.acceso;
@@ -1991,7 +2027,7 @@ let incAperto = null, incFirma = '';
 function tastoIncontro(p) {
   if (!squadre() || !giocabile(p)) return '';
   const inc = sqDi(p), g = inc && sqPunti(inc), pronto = inc && sqCompleto(inc);
-  const nota = !inc ? '' : sqTavolino(inc) ? `${esc(squadraDi(p, sqTavolino(inc)).nome)} assente, a tavolino` : p.stato === 'da_giocare' ? '' : `Gol ${g.golCasa}-${g.golOspite}${sqCome(p) && inc.fase === 'finita' ? ` · ${esc(squadraDi(p, latoVincente(p)).nome)}: ${sqCome(p)}` : ''}`;
+  const nota = !inc || (p.stato === 'in_corso' && p.referto) ? '' : sqTavolino(inc) ? `${esc(squadraDi(p, sqTavolino(inc)).nome)} assente, a tavolino` : p.stato === 'da_giocare' ? '' : `Gol ${g.golCasa}-${g.golOspite}${sqCome(p) && inc.fase === 'finita' ? ` · ${esc(squadraDi(p, latoVincente(p)).nome)}: ${sqCome(p)}` : ''}`;
   const testo = !vivo() || p.stato === 'giocata' ? '' : p.stato === 'in_corso' ? 'Apri tabellone' : pronto ? 'Formazioni pronte ✓' : 'Sorteggio e formazioni';
   return `${nota ? `<p class="nota-inc">${nota}</p>` : ''}${testo ? `<button type="button" class="btn largo ${pronto && p.stato !== 'in_corso' ? '' : 'verde'}" data-act="incontro" data-id="${esc(p.id)}">${testo}</button>` : ''}`;
 }
@@ -2324,7 +2360,7 @@ async function mostraSchermo() {
   if (r === 'copia') { const ok = await copiaTesto(url.href); toast(ok ? 'Indirizzo copiato' : 'Copia non disponibile: scrivi l\'indirizzo a mano', ok ? '' : 'warn'); }
 }
 async function scegliTurnoDialogo() {
-  if (st.step === 2 || st.step === 3) { toast('Conferma prima il turno in corso', 'warn'); return; }
+  if (st.step === 2 || st.step === 3) { toast('Concludi prima il turno in corso', 'warn'); return; }
   const r = await dialogo({
     titolo: 'Vai a un turno',
     corpo: `<div class="chips" style="flex-wrap:wrap">${turni().map(t => `<button type="button" class="chip ${statoTurno(t)} ${t === st.turno ? 'sel' : ''}" data-t="${t}">${t}</button>`).join('')}</div>`,
@@ -2350,6 +2386,22 @@ async function impostazioni() {
   if (cambiaFasi && !st.timer.running) { st.timer.i = Math.min(st.timer.i, fasiTimer().length - 1); st.timer.rest = null; salvaStato(); }
   render(); toast('Impostazioni salvate');
 }
+// Mentre si aspettano i referti, i risultati pubblicati da Torneo Studio arrivano da soli
+let cercaReferti = false;
+setInterval(async () => {
+  const fermo = () => doc && st && st.step === 1 && !st.daSincronizzare && !syncInCorso && st.ultimoRemoto && !$('.modale') && document.visibilityState === 'visible' && navigator.onLine;
+  if (cercaReferti || !fermo() || !refertiAttesi().length) return;
+  cercaReferti = true;
+  try {
+    const id = doc.meta.id, il = await fbGet('tornei/' + id + '/meta/aggiornatoIl');
+    if (!il || !fermo() || doc.meta.id !== id || il === st.ultimoRemoto) return;
+    const raw = await fbGet('tornei/' + id); if (!raw || !raw.meta || !fermo() || doc.meta.id !== id) return;
+    const prima = refertiAttesi().length, remoto = normalizeDoc(raw); setDoc(remoto); st.ultimoRemoto = remoto.meta.aggiornatoIl;
+    if (!turni().includes(st.turno)) st.turno = primoTurnoUtile();
+    if (preparaTurno()) segnaModifica(0); else salvaLocale();
+    render(); const n = prima - refertiAttesi().length; if (n > 0) toast(n === 1 ? 'Arrivato un risultato da Torneo Studio' : `Arrivati ${n} risultati da Torneo Studio`);
+  } catch { /* riprova al giro dopo */ } finally { cercaReferti = false; }
+}, 10000);
 async function aggiornaDalCloud() {
   if (!navigator.onLine) { toast('Sei offline', 'warn'); return; }
   try {
@@ -2669,7 +2721,7 @@ drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (!f) 
 const AZIONI = {
   passo: el => vaiAlPasso(+el.dataset.n),
   scegliTurno: el => scegliTurno(+el.dataset.t),
-  avviaTurno, riprendiTurno, confermaTurno, turnoSuccessivo,
+  avviaTurno, riprendiTurno, confermaTurno, turnoSuccessivo, concludiTurno, riapriTurno,
   modifica: el => modificaPartita(el.dataset.id),
   gol: el => cambiaGol(el.dataset.id, el.dataset.lato, +el.dataset.d),
   rig: el => cambiaRigori(el.dataset.id, el.dataset.lato, +el.dataset.d),
