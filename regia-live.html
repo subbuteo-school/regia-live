@@ -217,8 +217,6 @@ body.solo-timer main{max-width:none;min-height:0;height:100vh;height:100dvh;padd
 .progress{width:100%;height:14px;border-radius:99px;background:#154a2e;overflow:hidden;flex:none}
 .progress i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s linear}
 .board.ultimo .progress i{background:var(--amber)}
-.board.shake{animation:shake .7s cubic-bezier(.36,.07,.19,.97) 2}
-@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
 .comandi{display:flex;gap:12px;align-items:stretch;min-height:76px}
 .comandi .btn{min-height:76px;font-size:1.15rem;padding:0 22px}
 .comandi .btn.icona{width:76px;padding:0}
@@ -351,7 +349,7 @@ body.sq-aperta{overflow:hidden}
 .sq-barra{display:flex;align-items:center;gap:10px;min-width:0}
 .sq-barra .btn{min-height:44px;padding:0 14px;background:rgba(20,76,46,.9)}
 .sq-barra span{flex:1;min-width:0;color:#c4ddca;font-size:.95rem;line-height:1.15}
-.sq-barra output{font:900 1.5rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sq-barra output{font:900 2.1rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sq-punti{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
 .sq-sq{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}
 .sq-sq img{width:clamp(38px,10vmin,96px);height:clamp(38px,10vmin,96px);object-fit:contain}
@@ -364,20 +362,20 @@ body.sq-aperta{overflow:hidden}
 .sq-stato{margin:0;text-align:center;color:#c4ddca;font-weight:600;line-height:1.25}
 .sq-stato b{color:#f7f5ec}
 .sq-partite{grid-area:partite;display:grid;grid-auto-rows:minmax(min-content,1fr);gap:8px;min-width:0}
-.sq-p{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:5px 6px;padding:8px 10px 10px;border-radius:16px;background:rgba(20,76,46,.9)}
+.sq-p{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:clamp(4px,1.4vmin,14px) 6px;padding:8px 10px 10px;border-radius:16px;background:rgba(20,76,46,.9)}
 .sq-p.solo-nomi{grid-template-rows:minmax(0,1fr)}
 .sq-p.solo-nomi .sq-n{grid-row:1}
 .sq-n{grid-column:2;grid-row:1/3;align-self:center;text-align:center;color:#c4ddca;font:900 1.35rem/1 var(--display)}
-.sq-nome{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;min-height:26px;padding:2px 4px;border:0;border-radius:10px;background:none;color:inherit;text-align:center;font:700 clamp(1rem,3.1vmin,1.9rem)/1.1 var(--body)}
-.sq-nome small{color:#c4ddca;font-weight:600;font-size:.78em}
+.sq-nome{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;min-height:26px;padding:2px 4px;border:0;border-radius:10px;background:none;color:inherit;text-align:center;font:700 clamp(1.25rem,4.9vmin,2.9rem)/1.05 var(--body)}
+.sq-nome small{color:#c4ddca;font-weight:600;font-size:.6em}
 .sq-nome.vuoto{color:#c4ddca;font-weight:600}
 button.sq-nome{min-height:44px;box-shadow:inset 0 0 0 2px var(--line)}
 button.sq-nome.attivo{background:#58e04e;color:#06210f;box-shadow:none}
-.sq-g{display:grid;grid-template-columns:minmax(34px,1fr) minmax(1.1em,auto) minmax(42px,1.35fr);align-items:stretch;gap:6px;min-height:46px;font:900 clamp(2rem,7vmin,4.6rem)/1 var(--display);font-variant-numeric:tabular-nums}
+.sq-g{--t:clamp(46px,8.4vmin,72px);display:grid;grid-template-columns:var(--t) minmax(1.25em,auto) var(--t);justify-content:center;align-items:center;gap:clamp(4px,1.4vmin,16px);min-height:46px;font:900 clamp(2rem,7vmin,4.6rem)/1 var(--display);font-variant-numeric:tabular-nums}
 .sq-g.solo{grid-template-columns:1fr}
 .sq-g>span{display:grid;place-items:center}
 .sq-g.su>span{color:#58e04e}
-.sq-g button{display:grid;place-items:center;min-width:0;padding:0;border:0;border-radius:12px;background:#23653f;color:#f7f5ec;font:800 clamp(1.7rem,6vmin,4rem)/1 var(--display);transition:transform .1s}
+.sq-g button{display:grid;place-items:center;width:var(--t);height:var(--t);min-width:0;padding:0;border:0;border-radius:14px;background:#23653f;color:#f7f5ec;font:800 clamp(1.6rem,5vmin,2.8rem)/1 var(--display);transition:transform .1s}
 .sq-g button:first-child{background:rgba(6,35,20,.75);color:#c4ddca}
 .sq-g button:active{transform:scale(.94)}
 .sq-g button.piu:active{background:#58e04e;color:#06210f}
@@ -388,12 +386,46 @@ button.sq-nome.attivo{background:#58e04e;color:#06210f;box-shadow:none}
 .sq-piede{grid-area:piede;position:sticky;bottom:0;z-index:2;display:flex;gap:10px;margin:0 -12px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#062314}
 .sq-cta{flex:1;min-width:0;min-height:62px;padding:8px 12px;border:0;border-radius:16px;background:#58e04e;color:#06210f;font:900 clamp(1.35rem,3.6vmin,2.1rem)/1.02 var(--display)}
 .sq-cta:active{transform:scale(.98)}
+.sq-cta.pausa{background:#23653f;color:#f7f5ec}
 .sq-lista{display:grid;gap:8px}
 .sq-lista .btn{min-height:58px;white-space:normal;font-size:1.2rem}
-.sq-scheda{display:block;width:100%;max-width:min(100%,64vh);margin:0 auto;border-radius:12px}
+
 .modale textarea{min-height:150px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#0a2e18;font:600 1.1rem/1.4 var(--body);color:inherit}
-.lato-gol.solo{grid-template-columns:minmax(0,1fr) auto;min-height:62px}
-.lato-gol.solo .gol{font-size:3rem}
+/* Risultati di un incontro: una riga per partita */
+.tavolo .numero.campi{font-size:2.3rem}
+.scheda-sq{display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px;border-radius:20px;background:var(--panel)}
+.scheda-sq.pari-ko{box-shadow:inset 0 0 0 3px var(--amber)}
+.q-info{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-weight:600}
+.q-testa{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;text-align:center}
+.q-testa>b{font:800 1.6rem/1.05 var(--display);overflow-wrap:break-word}
+.q-testa>b.vince{color:var(--green)}
+.q-ris{font:900 3.6rem/.9 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.q-ris i{margin:0 .14em;font-style:normal;color:var(--muted)}
+.q-righe{border-top:2px solid var(--key)}
+.q-riga{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:8px;padding:8px 0;border-bottom:2px solid var(--key)}
+.q-n{text-align:center;color:var(--muted);font:900 1.3rem/1 var(--display)}
+.q-lato{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.q-chi{max-width:100%;font-weight:700;font-size:1.1rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.q-gol{display:grid;grid-template-columns:50px 1.5em 50px;align-items:center;justify-items:center;font:900 2.3rem/1 var(--display);font-variant-numeric:tabular-nums}
+.q-gol b{grid-column:2;font-weight:900}
+.q-lato.su .q-gol b{color:var(--green)}
+.q-gol button{width:50px;height:50px;padding:0;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--muted);font:800 1.7rem/1 var(--display)}
+.q-gol button.piu{background:#23653f;color:var(--chalk);box-shadow:none}
+.q-gol button:active{background:var(--green);color:var(--on-green)}
+.q-gol button:disabled{opacity:.3}
+.q-piede,.q-pari>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.q-pari{display:grid;gap:8px}
+.q-pari .btn{white-space:normal}
+.q-nomi{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px}
+.q-nomi>b{font:800 1.25rem/1.1 var(--display);overflow-wrap:anywhere}
+.q-nomi>span{font:900 1.3rem/1 var(--display);color:var(--muted);text-align:center}
+.q-nomi select{min-width:0;width:100%}
+@media (max-width:480px){
+  .scheda-sq{padding:12px 10px 14px}
+  .q-testa{gap:8px}.q-testa>b{font-size:1.3rem}.q-ris{font-size:3rem}
+  .q-riga{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:4px}
+  .q-gol{grid-template-columns:44px 1.3em 44px}.q-gol button{width:44px;height:44px}
+}
 .nota-inc{margin:0 0 4px;color:var(--muted);font-weight:600}
 @media (orientation:landscape){
   .sq{overflow:hidden;gap:12px;grid-template:minmax(0,1fr) / minmax(270px,30%) minmax(0,1fr);height:100vh;height:100dvh}
@@ -408,8 +440,8 @@ button.sq-nome.attivo{background:#58e04e;color:#06210f;box-shadow:none}
   .sq{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
   .sq-sx{gap:6px}.sq-partite{gap:6px;padding-bottom:6px}
   .sq-p{padding:4px 8px 6px;gap:2px 6px}
-  .sq-g{min-height:44px}
-  .sq-nome{flex-direction:row;flex-wrap:wrap;gap:0 6px;min-height:20px;padding:0 4px}
+  .sq-g{--t:44px;min-height:44px;font-size:2rem}
+  .sq-nome{flex-direction:row;font-size:1.25rem;flex-wrap:wrap;gap:0 6px;min-height:20px;padding:0 4px}
   .sq-cta{min-height:50px}
   .sq-altro{gap:6px}.sq-altro .btn{min-height:44px;padding:0 10px;font-size:.92rem}
   .sq-ris b{font-size:2.7rem}
@@ -673,74 +705,6 @@ function sqClassifica(ids, ms, R) {
   return out;
 }
 /* === SQUADRE comune: fine === */
-
-/* === SCHEDA PARTITA A SQUADRE: inizio === (PNG 1080x1080; blocco identico in torneo-studio, regia-live e portale-subbuteo) */
-const sqImmagine = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-// Il carattere Poppins si carica la prima volta che serve; senza rete si usa quello del dispositivo
-function sqPoppins() {
-  if (!document.fonts) return Promise.resolve();
-  let l = document.getElementById('font-scheda'), pronto = Promise.resolve();
-  if (!l) { l = document.createElement('link'); l.id = 'font-scheda'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap'; pronto = new Promise(r => { l.onload = l.onerror = r; }); document.head.appendChild(l); }
-  const carica = pronto.then(() => Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(w + ' 40px Poppins').catch(() => null))));
-  return Promise.race([carica, new Promise(r => setTimeout(r, 3000))]);
-}
-async function sqScheda(m, casa, ospite) {
-  const inc = sqDi(m), F = 'Poppins, "Segoe UI", Arial, sans-serif', L = 1080, B = 40;
-  await sqPoppins();
-  const loghi = await Promise.all([casa, ospite].map(s => s.logo ? sqImmagine(s.logo) : null));
-  const cv = document.createElement('canvas'); cv.width = cv.height = L; const c = cv.getContext('2d');
-  c.fillStyle = '#fff'; c.fillRect(0, 0, L, L); c.textBaseline = 'middle';
-  const riquadro = (x, y, w, h, col, r = 10) => { c.fillStyle = col; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); };
-  // Testo che si stringe finché entra; con righe > 1 va a capo tra le parole
-  const testo = (t, x, y, w, h, o = {}) => {
-    const { max = 40, min = 11, peso = 600, col = '#111', al = 'center', righe = 1 } = o; let px = max, R;
-    for (; ; px--) {
-      c.font = `${peso} ${px}px ${F}`; R = [''];
-      for (const p of String(t).split(/\s+/)) { const u = R[R.length - 1], v = u ? u + ' ' + p : p; if (u && c.measureText(v).width > w && R.length < righe) R.push(p); else R[R.length - 1] = v; }
-      if (px <= min || (R.every(r => c.measureText(r).width <= w) && R.length * px * 1.16 <= h)) break;
-    }
-    c.fillStyle = col; c.textAlign = al; const X = al === 'center' ? x + w / 2 : al === 'right' ? x + w : x;
-    R.forEach((r, i) => c.fillText(r, X, y + h / 2 + (i - (R.length - 1) / 2) * px * 1.16 + px * .05, w));
-  };
-  testo('PARTITA A SQUADRE', B, 34, L - 2 * B, 74, { max: 60, peso: 800 });
-  const p = sqPunti(inc), yT = 134, hT = 132;
-  [casa, ospite].forEach((s, k) => {
-    const x0 = k ? 650 : B, w0 = 390, img = loghi[k], col = sqColore(s); let x = x0, w = w0;
-    if (img) {
-      const q = Math.min(hT / img.width, hT / img.height), iw = img.width * q, ih = img.height * q, lx = k ? x0 + w0 - hT : x0;
-      c.drawImage(img, lx + (hT - iw) / 2, yT + (hT - ih) / 2, iw, ih); w = w0 - hT - 14; if (!k) x = x0 + hT + 14;
-    }
-    riquadro(x, yT + 11, w, hT - 22, col, 14); testo(s.nome, x + 14, yT + 17, w - 28, hT - 34, { max: 38, peso: 700, col: sqTesto(col), righe: 4 });
-  });
-  testo(`${p.casa} - ${p.ospite}`, 436, yT - 6, 208, hT + 12, { max: 92, peso: 800 });
-  testo(`Gol ${p.golCasa}-${p.golOspite}${inc.primo ? `  ·  1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : ''}${sqTavolino(inc) ? '  ·  a tavolino' : ''}${sqCome(m) ? `  ·  ${sqEsito(m).lato === 'casa' ? casa.nome : ospite.nome}: ${sqCome(m)}` : ''}`, B, 278, L - 2 * B, 36, { max: 25, peso: 600, col: '#555' });
-  const G = '#d9d9d9', y0 = 332, passo = 420 / inc.n, h = passo - 14;
-  inc.singole.forEach((s, i) => {
-    const y = y0 + i * passo; riquadro(B, y, 62, h, G); testo(i + 1, B, y, 62, h, { max: 38, peso: 700 });
-    riquadro(112, y, 344, h, G); testo(sqManca(s, 'casa') ? 'Assente' : sqNomeG(casa, s.casa), 126, y, 316, h, { max: 34, righe: 2 });
-    riquadro(466, y, 148, h, G); testo(`${s.golCasa} - ${s.golOspite}`, 472, y, 136, h, { max: 46, peso: 800 });
-    riquadro(624, y, 416, h, G); testo(sqManca(s, 'ospite') ? 'Assente' : sqNomeG(ospite, s.ospite), 638, y, 388, h, { max: 34, righe: 2 });
-  });
-  testo('Sostituzioni', B, 758, L - 2 * B, 44, { max: 34, peso: 700 });
-  [casa, ospite].forEach((s, k) => {
-    const lato = k ? 'ospite' : 'casa', x = k ? 550 : B, w = 490, m2 = (w - 10) / 2, col = sqColore(s);
-    riquadro(x, 808, w, 42, col); testo(s.nome, x + 12, 808, w - 24, 42, { max: 24, peso: 700, col: sqTesto(col) });
-    ['Giocatori FUORI', 'Giocatori DENTRO'].forEach((t, j) => testo(t, x + j * (m2 + 10), 854, m2, 36, { max: 21, peso: 600, col: '#555' }));
-    [0, 1].forEach(r => { const cb = sqCambi(inc, lato)[r]; [cb && cb.esce, cb && cb.entra].forEach((g, j) => { const bx = x + j * (m2 + 10), by = 894 + r * 72; riquadro(bx, by, m2, 62, G); if (g) testo(sqNomeG(s, g), bx + 10, by, m2 - 20, 62, { max: 25, righe: 2 }); }); });
-  });
-  return cv;
-}
-const sqNomeFile = (casa, ospite) => ('partita-' + casa.nome + '-' + ospite.nome).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) + '.png';
-// Su iPhone e iPad l'immagine arriva in Foto dal menu Condividi, altrove si scarica
-async function sqSalvaScheda(m, casa, ospite) {
-  const cv = await sqScheda(m, casa, ospite), blob = await new Promise(r => cv.toBlob(r, 'image/png')), nome = sqNomeFile(casa, ospite);
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-    try { const f = new File([blob], nome, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return 'condivisa'; } } catch (e) { if (e && e.name === 'AbortError') return 'annullata'; }
-  }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); return 'scaricata';
-}
-/* === SCHEDA PARTITA A SQUADRE: fine === */
 
 /* ---------- Stato ---------- */
 let doc = null;      // documento torneo (SPEC-TORNEO 1.0)
@@ -1401,6 +1365,8 @@ function timerSalta(dir) {
   else { t.i = ni; t.running = false; t.rest = null; t.finito = false; t.avviso60 = false; }
   salvaStato(); aggiornaTimer(true);
 }
+// Mentre un tempo scorre non si cambia fase per sbaglio: prima si mette in pausa
+function tempoInCorso() { return st.timer.running && faseCorrente()?.tipo === 'tempo'; }
 function fineFase() {
   const t = st.timer, f = fasiTimer(), cur = f[t.i], fine = t.endAt;
   segnaleFine();
@@ -1437,7 +1403,7 @@ function tick() {
 function aggiornaTimer(strutturale = false) {
   if (!doc || !st) return;
   const t = st.timer, f = faseCorrente(), ms = restante();
-  if (strutturale) aggiornaGuida();
+  if (strutturale) { aggiornaGuida(); fasiDalTempo(); disegnaIncontro(); }
   tempoIncontro();
   const board = $('#board'); if (!board) return;
   const conto = inConto();
@@ -1523,8 +1489,13 @@ async function cercaSchermo() {
 function cambiaSpia(acceso) {
   const prima = spia.acceso; spia.acceso = acceso; $('#spia-schermo').hidden = !acceso;
   if (acceso === prima) return;
-  if (acceso && st.step === 2 && !st.timer.finito) { st.step = 3; salvaStato(); render(); scrollTo({ top: 0 }); toast('Schermo Live collegato: qui puoi segnare i gol'); }
+  if (acceso && golSubito() && st.step === 2 && !st.timer.finito) { st.step = 3; salvaStato(); render(); scrollTo({ top: 0 }); toast('Schermo Live collegato: qui puoi segnare i gol'); }
   else toast(acceso ? 'Schermo Live collegato' : 'Schermo Live non è più collegato', acceso ? '' : 'warn');
+  if (!squadre()) return;
+  if (st.step === 1) render();
+  // Partita già cominciata: niente sorteggio, si passa subito ai gol in tempo reale
+  const m = acceso && st.step === 3 && vivo() && !$('.modale') && !incAperto ? partiteTurno(st.turno).find(p => giocabile(p) && p.stato === 'in_corso') : null;
+  if (m) { cambiaIncontro(k => { if (k.fase === 'sorteggio') k.fase = 'primo'; }, 0, m.id); apriIncontro(m.id); }
 }
 setInterval(cercaSchermo, 5000);
 
@@ -1576,7 +1547,6 @@ function tonoConto() { if (prefs.suono) tono(0, .12, 330, 'triangle', .4); }
 function segnaleFine() {
   fischio();
   try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 600]); } catch { }
-  const b = $('#board'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
 }
 let wakeLock = null;
 async function tieniAcceso() {
@@ -1646,7 +1616,7 @@ const ICO_TIMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function htmlGuidaGol() {
   if (statoTurno(st.turno) === 'giocato') return htmlGuida('Correggi i risultati', 'Cambia i gol, poi conferma di nuovo il turno.', '<button type="button" class="btn ghost" data-act="passo" data-n="1">← Indietro</button>');
   const t = st.timer, f = faseCorrente(), pulsante = (testo, cls = 'ghost') => `<button type="button" class="btn ${cls}" data-act="passo" data-n="2">${ICO_TIMER}${testo}</button>`;
-  const segna = squadre() ? 'Apri il tabellone di ogni incontro per segnare i gol.' : 'Tocca + Gol accanto a chi ha segnato.';
+  const segna = squadre() ? 'Per ogni partita scrivi i gol delle due squadre.' : 'Tocca + Gol accanto a chi ha segnato.';
   if (t.turno !== st.turno || !f) return htmlGuida('Segna i gol', segna, pulsante('Apri timer'));
   if (t.finito) return htmlGuida('Tempo finito', 'Controlla i gol, poi conferma il turno.', pulsante('Apri timer'));
   if (t.running) return f.tipo === 'intervallo' ? htmlGuida('Intervallo', 'Controlla i gol del tempo appena finito.', pulsante('Apri timer')) : htmlGuida('Segna i gol', segna, pulsante('Apri timer'));
@@ -1669,17 +1639,17 @@ function htmlPreTurno() {
   const t = st.turno, ms = partiteTurno(t), stato = statoTurno(t);
   const perTavolo = new Map(); ms.forEach(p => { if (!perTavolo.has(p.tavolo)) perTavolo.set(p.tavolo, []); perTavolo.get(p.tavolo).push(p); });
   let schede = '';
-  const nT = Math.max(doc.meta.numeroTavoli, ...ms.map(p => p.tavolo));
+  const nT = Math.max(squadre() ? 1 : doc.meta.numeroTavoli, ...ms.map(p => p.tavolo));
   for (let k = 1; k <= nT; k++) {
     const lista = perTavolo.get(k) || [];
-    if (!lista.length) { schede += `<div class="tavolo libero"><div class="numero"><small>${parolaTavolo()}</small>${k}</div><div class="dentro">Libero</div></div>`; continue; }
+    if (!lista.length) { if (!squadre()) schede += `<div class="tavolo libero"><div class="numero"><small>Tavolo</small>${k}</div><div class="dentro">Libero</div></div>`; continue; }
     for (const p of lista) {
       const lv = p.stato === 'giocata' ? latoVincente(p) : null, vc = lv === 'casa', vo = lv === 'ospite';
       const gol = (g, r) => p.stato !== 'da_giocare' ? `<span class="ris">${p.golCasa === p.golOspite && r != null && !sqDi(p) ? `<small>rigori ${r}</small>` : ''}${g ?? 0}</span>` : '';
       schede += `<div class="tavolo">
-        <div class="numero"><small>${parolaTavolo()}</small>${p.tavolo}</div>
+        ${htmlNumero(p)}
         <div class="dentro">
-          <div class="tavolo-testa"><span class="fase-lbl">${esc(etichettaPartita(p))}${squadre() ? ' · ' + tavoliDi(p) : ''}</span>${p.stato === 'in_corso' ? `<span class="stato ${p.stato}">${STATI[p.stato]}</span>` : ''}
+          <div class="tavolo-testa"><span class="fase-lbl">${esc(etichettaPartita(p))}</span>${p.stato === 'in_corso' ? `<span class="stato ${p.stato}">${STATI[p.stato]}</span>` : ''}
             <button type="button" class="btn piccolo ghost icona" data-act="modifica" data-id="${esc(p.id)}" aria-label="Cambia giocatori o tavolo" title="Cambia giocatori o tavolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></button></div>
           <div class="riga-chi">${htmlChi(p.casaId, vc ? 'vince' : '', nomeLato(p, 'casa'))}${gol(p.golCasa, p.rigoriCasa)}</div>
           <div class="contro">contro</div>
@@ -1712,7 +1682,7 @@ function htmlPreTurno() {
   const guida = stato === 'giocato' ? htmlGuida('Turno finito', 'Ecco i risultati.', cambia)
     : stato === 'in_corso' ? htmlGuida('Turno in corso', 'Riprendi per tornare al tempo e ai gol.')
     : !nGiocabili ? htmlGuida('In attesa dei giocatori', 'Dipende dai risultati delle partite precedenti.', cambia)
-    : htmlGuida(squadre() ? 'Sorteggi e formazioni' : 'Tutti ai tavoli', `${squadre() ? `${nGiocabili} incontr${nGiocabili === 1 ? 'o' : 'i'} da ${sqN(doc.meta)} partite` : `${nGiocabili} partit${nGiocabili === 1 ? 'a' : 'e'}`}, ${tempi.length === 1 ? 'un tempo' : tempi.length + ' tempi'} da ${Math.round(tempi[0].sec / 60)} minut${Math.round(tempi[0].sec / 60) === 1 ? 'o' : 'i'}. Quando siete pronti, avvia il turno.`, cambia);
+    : htmlGuida(!squadre() ? 'Tutti ai tavoli' : vivo() ? 'Sorteggio e formazioni' : 'Squadre ai campi', `${squadre() ? `${nGiocabili} incontr${nGiocabili === 1 ? 'o' : 'i'} da ${sqN(doc.meta)} partite` : `${nGiocabili} partit${nGiocabili === 1 ? 'a' : 'e'}`}, ${tempi.length === 1 ? 'un tempo' : tempi.length + ' tempi'} da ${Math.round(tempi[0].sec / 60)} minut${Math.round(tempi[0].sec / 60) === 1 ? 'o' : 'i'}. Quando siete pronti, avvia il turno.`, cambia);
   return guida + avviso + extra + `<div class="tavoli">${schede}</div>` + (cta ? `<div class="piede">${cta}</div>` : '');
 }
 
@@ -1728,7 +1698,7 @@ function htmlTimer() {
         <div class="digits" id="digits">00:00</div>
         <div class="progress" aria-hidden="true"><i id="barra"></i></div>
       </div>
-      <div class="comandi"><div class="comandi spazio">${COMANDI_TIMER}</div><button type="button" class="btn chiaro" data-act="passo" data-n="3">Segna i gol →</button></div>
+      <div class="comandi"><div class="comandi spazio">${COMANDI_TIMER}</div><button type="button" class="btn chiaro" data-act="passo" data-n="3">${squadre() ? 'Inserisci i risultati' : 'Segna i gol'} →</button></div>
     </section>`;
 }
 /* --- Passo 3: Scheda risultati +/- --- */
@@ -1736,17 +1706,16 @@ function htmlRisultati() {
   const ms = partiteTurno(st.turno).filter(giocabile);
   if (!ms.length) return htmlGuida('Segna i gol', '') + `<section class="card vuoto-grande"><b>Nessuna partita da refertare</b></section>`;
   const schede = ms.map(p => {
+    if (squadre()) return htmlSchedaSq(p);
     const ko = p.fase !== 'gironi', pari = ko && (p.golCasa ?? 0) === (p.golOspite ?? 0);
-    const inc = squadre() ? sqDi(p) : null;
     const riga = (lato, id) => {
       const v = lato === 'casa' ? p.golCasa : p.golOspite;
-      if (squadre()) return `<div class="lato-gol solo">${htmlChi(id, latoVincente(p) === lato ? 'vince' : '')}<div class="gol">${v ?? 0}</div></div>`;
       return `<div class="lato-gol">${htmlChi(id)}<button type="button" class="pm meno" data-act="gol" data-id="${esc(p.id)}" data-lato="${lato}" data-d="-1" aria-label="Togli gol a ${esc(nomeDi(id))}" ${(v ?? 0) <= 0 ? 'disabled' : ''}>−</button><div class="gol" id="gol-${esc(p.id)}-${lato}">${v ?? 0}</div><button type="button" class="pm piu" data-act="gol" data-id="${esc(p.id)}" data-lato="${lato}" data-d="1" aria-label="Aggiungi gol a ${esc(nomeDi(id))}">+ Gol</button></div>`;
     };
     return `<div class="scheda ${pari && !latoVincente(p) ? 'pari-ko' : ''}" id="scheda-${esc(p.id)}">
-      <div class="numero"><small>${parolaTavolo()}</small>${p.tavolo}</div>
-      <div class="dentro">${riga('casa', p.casaId)}${riga('ospite', p.ospiteId)}${tastoIncontro(p)}
-      ${ko && !inc ? `<div class="rigori" data-pari="${esc(p.id)}" ${pari ? '' : 'hidden'}>${htmlRigori(p)}</div>` : ''}</div>
+      <div class="numero"><small>Tavolo</small>${p.tavolo}</div>
+      <div class="dentro">${riga('casa', p.casaId)}${riga('ospite', p.ospiteId)}
+      ${ko ? `<div class="rigori" data-pari="${esc(p.id)}" ${pari ? '' : 'hidden'}>${htmlRigori(p)}</div>` : ''}</div>
     </div>`;
   }).join('');
   return htmlGuidaGol() + `<div class="schede">${schede}</div>
@@ -1769,22 +1738,30 @@ async function avviaTurno() {
   if (!ms.length) { toast('Nessuna partita con entrambi i partecipanti in questo turno', 'warn'); return; }
   const ids = new Map();
   for (const p of ms) for (const pid of [p.casaId, p.ospiteId]) { if (ids.has(pid)) { toast(`${nomeDi(pid)} gioca due partite in questo turno: correggi l'abbinamento`, 'err'); return; } ids.set(pid, p.id); }
-  if (squadre()) {
-    const senza = ms.filter(p => { const inc = sqDi(p); return !inc || !sqCompleto(inc); });
-    if (senza.length) {
-      const ok = await dialogo({ titolo: 'Mancano le formazioni', corpo: `<p style="margin:0">Sorteggio e giocatori non sono completi per ${senza.map(p => `<b>Incontro ${p.tavolo}</b>`).join(', ')}. Se avvii adesso, il tempo parte lo stesso per tutti.</p>`, bottoni: [{ t: 'Avvia lo stesso', v: true, cls: 'ghost' }, { t: 'Completa le formazioni', v: false, cls: 'verde' }] });
-      if (!ok || !doc || !st || st.turno !== t || st.step !== 1) return;
-      ms = partiteTurno(t).filter(giocabile);
+  // Un solo incontro con lo Schermo Live collegato: sorteggio, formazioni e gol in tempo reale
+  const dalVivo = vivo();
+  if (dalVivo) {
+    const m = ms[0], inc = sqDi(m);
+    if (!inc || (!sqCompleto(inc) && inc.fase === 'sorteggio')) {
+      const r = await dialogo({ titolo: 'Mancano le formazioni', corpo: '<p style="margin:0">Puoi fare il sorteggio e scegliere chi gioca, oppure cominciare senza i nomi dei giocatori.</p>', bottoni: [{ t: 'Comincia senza nomi', v: 'senza', cls: 'ghost' }, { t: 'Vai alle formazioni', v: 'fai', cls: 'verde' }] });
+      if (!doc || !st || st.turno !== t || st.step !== 1) return;
+      if (r === 'fai' && !incAperto) apriIncontro(m.id);
+      if (r !== 'senza') return;
+      cambiaIncontro(k => { k.fase = 'primo'; }, 0, m.id); ms = partiteTurno(t).filter(giocabile);
     }
+    st.vivo = t;
   }
   ms.forEach(p => { if (p.stato === 'da_giocare') { p.stato = 'in_corso'; p.golCasa = 0; p.golOspite = 0; sqRiporta(p); touch(p.id); } });
   // Con lo Schermo Live acceso il timer grande è là: sul tablet si va subito ai gol
-  st.step = spia.acceso ? 3 : 2; timerReset(0); timerAvvia(); if (st.step === 2) entraSchermoIntero();
-  segnaModifica(0); render(); scrollTo({ top: 0 }); toast(`Turno ${t} avviato · ${ms.length} partite in campo`);
+  st.step = dalVivo || golSubito() ? 3 : 2; timerReset(0); timerAvvia(); if (st.step === 2) entraSchermoIntero();
+  segnaModifica(0); render(); scrollTo({ top: 0 });
+  if (dalVivo) { if (!incAperto) apriIncontro(ms[0].id); return; }
+  toast(`Turno ${t} avviato · ${ms.length} ${squadre() ? (ms.length === 1 ? 'incontro' : 'incontri') : ms.length === 1 ? 'partita' : 'partite'} in campo`);
 }
 function riprendiTurno() {
   if (st.timer.turno !== st.turno) timerReset(0);
-  st.step = spia.acceso ? 3 : 2; salvaStato(); if (st.step === 2) entraSchermoIntero(); render(); tieniAcceso();
+  st.step = golSubito() || (squadre() && st.timer.finito) ? 3 : 2; salvaStato(); if (st.step === 2) entraSchermoIntero(); render(); tieniAcceso();
+  const m = vivo() && partiteTurno(st.turno).find(p => giocabile(p) && p.stato === 'in_corso'); if (m) apriIncontro(m.id);
 }
 function cambiaGol(id, lato, d) {
   const p = byId(id); if (!p) return;
@@ -1831,20 +1808,19 @@ async function confermaTurno() {
   const t = st.turno, ms = partiteTurno(t).filter(giocabile);
   if (!ms.length) return;
   const pari = ms.filter(p => p.fase !== 'gironi' && (p.golCasa ?? 0) === (p.golOspite ?? 0) && !latoVincente(p));
-  if (pari.length && squadre()) { await dialogo({ titolo: 'Manca lo spareggio', corpo: `<p style="margin:0">Incontro pari anche nella differenza reti: apri il tabellone, premi “Fine partita” e segna supplementare o tiri piazzati per ${pari.map(p => `<b>Incontro ${p.tavolo}</b>`).join(', ')}.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] }); return; }
-  if (pari.length) { await dialogo({ titolo: 'Manca il risultato dei rigori', corpo: `<p style="margin:0">Pareggio a eliminazione: inserisci il risultato dei rigori (non in parità) per ${pari.map(p => `<b>${parolaTavolo()} ${p.tavolo}</b>`).join(', ')}.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] }); return; }
+  if (pari.length && squadre()) { await dialogo({ titolo: 'Manca lo spareggio', corpo: `<p style="margin:0">Parità anche nella differenza reti: segna chi ha vinto il supplementare o i tiri piazzati per ${pari.map(p => `<b>${esc(nomeDi(p.casaId))} contro ${esc(nomeDi(p.ospiteId))}</b>`).join(', ')}.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] }); return; }
+  if (pari.length) { await dialogo({ titolo: 'Manca il risultato dei rigori', corpo: `<p style="margin:0">Pareggio a eliminazione: inserisci il risultato dei rigori (non in parità) per ${pari.map(p => `<b>Tavolo ${p.tavolo}</b>`).join(', ')}.</p>`, bottoni: [{ t: 'Ho capito', v: true, cls: 'verde' }] }); return; }
   const tm = st.timer;
   // Riepilogo prima di chiudere: evita conferme per sbaglio
   const aperto = tm.turno === t && !tm.finito && (tm.running || tm.rest != null);
-  const daFinire = squadre() ? ms.filter(p => sqDi(p)?.fase !== 'finita') : [];
   const ok = await dialogo({
     titolo: `Confermi il turno ${t}?`, larga: true,
-    corpo: (aperto ? '<p class="nota">Il tempo non è ancora finito. Se confermi, il timer si ferma.</p>' : '') + (daFinire.length ? `<p class="nota">Non ancora segnati come finiti: ${daFinire.map(p => `Incontro ${p.tavolo}${sqDi(p) ? '' : ' (senza formazioni)'}`).join(', ')}. Se confermi vale il risultato qui sotto.</p>` : '') + `<div class="controlla">${ms.map(p => `<div><span class="n-tavolo">${p.tavolo}</span><span class="d">${esc(nomeDi(p.casaId))}</span><span class="r">${p.golCasa ?? 0} – ${p.golOspite ?? 0}${sqCome(p) ? `<small>${sqCome(p)}</small>` : ''}</span><span>${esc(nomeDi(p.ospiteId))}</span></div>`).join('')}</div>`,
+    corpo: (aperto ? '<p class="nota">Il tempo non è ancora finito. Se confermi, il timer si ferma.</p>' : '') + `<div class="controlla">${ms.map(p => `<div>${squadre() ? '<span></span>' : `<span class="n-tavolo">${p.tavolo}</span>`}<span class="d">${esc(nomeDi(p.casaId))}</span><span class="r">${p.golCasa ?? 0} – ${p.golOspite ?? 0}${sqCome(p) ? `<small>${sqCome(p)}</small>` : ''}</span><span>${esc(nomeDi(p.ospiteId))}</span></div>`).join('')}</div>`,
     bottoni: [{ t: 'Torna ai gol', v: false, cls: 'ghost' }, { t: 'Sì, conferma', v: true, cls: 'verde' }]
   });
   if (!ok || !doc || !st || st.turno !== t || st.step !== 3) return;
   const giaSegnalati = new Set(st.superati || []);
-  ms.forEach(p => { p.golCasa = p.golCasa ?? 0; p.golOspite = p.golOspite ?? 0; const inc = sqDi(p); if (inc && sqCompleto(inc)) inc.fase = 'finita'; if (p.stato !== 'giocata') p.stato = 'giocata'; touch(p.id); });
+  ms.forEach(p => { p.golCasa = p.golCasa ?? 0; p.golOspite = p.golOspite ?? 0; if (squadre() && !sqDi(p) && !p.golCasa && !p.golOspite) p.incontro = incontroDi(p); const inc = sqDi(p); if (inc) inc.fase = 'finita'; if (p.stato !== 'giocata') p.stato = 'giocata'; touch(p.id); });
   if (tm.turno === t) { tm.running = false; tm.finito = true; tm.rest = 0; }
   const avanzati = avanzaTabellone() + faseFinaleAutomatica();
   const nx = prossimoTurno(t);
@@ -1872,13 +1848,13 @@ async function modificaPartita(id) {
   const elenco = g ? g.partecipanti.map(x => ({ p: x, g })) : [...pmap.values()];
   const opz = sel => (p.fase !== 'gironi' ? `<option value="">— Da determinare —</option>` : '') + elenco.map(({ p: x, g: gg }) => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.nome)}${x.club ? ' · ' + esc(x.club) : ''}${!g && gg ? ' (' + esc(gg.nome) + ')' : ''}</option>`).join('');
   const nT = doc.meta.numeroTavoli;
-  const tav = Array.from({ length: nT }, (_, i) => i + 1).map(k => { const o = partiteTurno(p.turno).find(x => x.tavolo === k && x.id !== p.id); return `<option value="${k}" ${k === p.tavolo ? 'selected' : ''}>${parolaTavolo()} ${k}${o ? ' (scambia con ' + esc(o.id) + ')' : ''}</option>`; }).join('');
+  const tav = Array.from({ length: nT }, (_, i) => i + 1).map(k => { const o = partiteTurno(p.turno).find(x => x.tavolo === k && x.id !== p.id); return `<option value="${k}" ${k === p.tavolo ? 'selected' : ''}>${luogo(k)}${o ? ' (scambia con ' + esc(o.id) + ')' : ''}</option>`; }).join('');
   const r = await dialogo({
     titolo: 'Modifica partita ' + esc(p.id),
     corpo: `<p class="muted" style="margin:0">${esc(etichettaPartita(p))} · Turno ${p.turno}${g ? ' · solo partecipanti del girone (SPEC § 6.3)' : ''}</p>
       <label class="campo"><span>Casa</span><select name="casa">${opz(p.casaId)}</select></label>
       <label class="campo"><span>Ospite</span><select name="ospite">${opz(p.ospiteId)}</select></label>
-      <div class="griglia-2"><label class="campo"><span>${parolaTavolo()}</span><select name="tavolo">${tav}</select></label>
+      <div class="griglia-2"><label class="campo"><span>${squadre() ? 'Campi' : 'Tavolo'}</span><select name="tavolo">${tav}</select></label>
       <div class="campo"><span>&nbsp;</span><button type="button" class="btn" id="inverti">⇄ Inverti casa / ospite</button></div></div>
       ${p.stato === 'giocata' ? '<p class="nota">La partita è già giocata: cambiando i partecipanti il risultato resta registrato.</p>' : ''}`,
     bottoni: [{ t: 'Annulla', v: null, cls: 'ghost' }, {
@@ -1888,7 +1864,7 @@ async function modificaPartita(id) {
         if (p.fase === 'gironi' && (!c || !o)) return 'Nei gironi servono entrambi i partecipanti';
         if (c && c === o) return 'Casa e ospite devono essere diversi';
         const altri = partiteTurno(p.turno).filter(x => x.id !== p.id);
-        for (const pid of [c, o]) if (pid) { const x = altri.find(m => m.casaId === pid || m.ospiteId === pid); if (x) return `${nomeDi(pid)} gioca già sul tavolo ${x.tavolo} in questo turno`; }
+        for (const pid of [c, o]) if (pid) { const x = altri.find(m => m.casaId === pid || m.ospiteId === pid); if (x) return `${nomeDi(pid)} gioca già in questo turno (${luogo(x.tavolo).toLowerCase()})`; }
         return null;
       },
       v: w => ({ casa: $('[name=casa]', w).value || null, ospite: $('[name=ospite]', w).value || null, tavolo: +$('[name=tavolo]', w).value })
@@ -1930,7 +1906,7 @@ async function mostraTabellone() {
     const ms = doc.partite.filter(p => p.fase === f).sort((a, b) => a.turno - b.turno || a.tavolo - b.tavolo); if (!ms.length) return '';
     const round = new Map(); ms.forEach(p => { const k = nomeRoundDi(p) || 'Turno ' + p.turno; if (!round.has(k)) round.set(k, []); round.get(k).push(p); });
     const ris = p => p.stato === 'da_giocare' ? '–' : `<b>${p.golCasa ?? 0}–${p.golOspite ?? 0}</b>${p.stato === 'giocata' && sqCome(p) ? ` <small>(${sqCome(p)})</small>` : ''}`;
-    return `<div class="card" style="padding:12px"><h3>${FASI[f]}</h3>${[...round].map(([k, l]) => `<p class="muted" style="margin:10px 0 4px;font-weight:700">${esc(k)}</p>${l.map(p => `<div style="padding:4px 0">${esc(nomeLato(p, 'casa'))} ${ris(p)} ${esc(nomeLato(p, 'ospite'))} <small class="muted">· turno ${p.turno}, ${parolaTavolo().toLowerCase()} ${p.tavolo}</small></div>`).join('')}`).join('')}</div>`;
+    return `<div class="card" style="padding:12px"><h3>${FASI[f]}</h3>${[...round].map(([k, l]) => `<p class="muted" style="margin:10px 0 4px;font-weight:700">${esc(k)}</p>${l.map(p => `<div style="padding:4px 0">${esc(nomeLato(p, 'casa'))} ${ris(p)} ${esc(nomeLato(p, 'ospite'))} <small class="muted">· turno ${p.turno}, ${luogo(p.tavolo).toLowerCase()}</small></div>`).join('')}`).join('')}</div>`;
   };
   await dialogo({ titolo: 'Fase finale', larga: true, corpo: `<div class="griglia-gironi">${blocco('eliminazione')}${blocco('consolazione')}</div>`, bottoni: [{ t: 'Chiudi', v: true, cls: 'verde' }] });
 }
@@ -1991,13 +1967,21 @@ async function mostraClassifiche() {
 }
 
 /* =====================================================================
-   TORNEI A SQUADRE: tabellone dell'incontro (SPEC § 11)
-   Sorteggio → primo tempo → intervallo → secondo tempo → finita.
-   Il tempo è quello del turno, comune a tutti; le fasi di ogni incontro si comandano da qui.
+   TORNEI A SQUADRE (SPEC § 11)
+   Più incontri insieme, oppure nessuno schermo: i risultati si scrivono alla fine, partita per partita.
+   Un solo incontro per volta in tutto il torneo e Schermo Live collegato: tabellone a tutto schermo con
+   sorteggio, formazioni e gol in tempo reale. Le fasi seguono da sole il timer del turno.
    ===================================================================== */
 const squadre = () => doc.meta.modalita === 'squadre';
-const parolaTavolo = () => squadre() ? 'Incontro' : 'Tavolo';
-const tavoliDi = p => { const n = sqN(doc.meta), a = (p.tavolo - 1) * n + 1; return `tavoli ${a}–${a + n - 1}`; };
+// Un incontro occupa tanti campi quante sono le sue partite
+const campiDi = k => { const n = sqN(doc.meta), a = (k - 1) * n + 1; return `${a}–${a + n - 1}`; };
+const luogo = k => squadre() ? 'Campi ' + campiDi(k) : 'Tavolo ' + k;
+const htmlNumero = p => squadre() ? `<div class="numero campi"><small>Campi</small>${campiDi(p.tavolo)}</div>` : `<div class="numero"><small>Tavolo</small>${p.tavolo}</div>`;
+// In tutto il torneo si gioca sempre un solo incontro per volta
+function unIncontroPerVolta() { const visti = new Set(); return doc.partite.length > 0 && doc.partite.every(p => !visti.has(p.turno) && visti.add(p.turno)); }
+// Una volta cominciato dal vivo, il turno resta dal vivo anche se lo schermo si scollega
+const vivo = () => squadre() && unIncontroPerVolta() && (spia.acceso || st.vivo === st.turno);
+const golSubito = () => squadre() ? vivo() : spia.acceso;
 const squadraDi = (m, lato) => { const id = idLato(m, lato); return pmap.get(id)?.p || { id, nome: nomeDi(id) }; };
 const incontroDi = m => sqDi(m) || sqNuovo(m, sqN(doc.meta));
 const tempoUnico = m => regoleTempo(m.turno).tempi < 2;
@@ -2007,25 +1991,98 @@ let incAperto = null, incFirma = '';
 function tastoIncontro(p) {
   if (!squadre() || !giocabile(p)) return '';
   const inc = sqDi(p), g = inc && sqPunti(inc), pronto = inc && sqCompleto(inc);
-  if (p.stato === 'giocata' && !inc && st.step !== 3) return '';
-  const nota = !inc ? '' : sqTavolino(inc) ? `${esc(squadraDi(p, sqTavolino(inc)).nome)} assente, a tavolino` : inc.fase === 'sorteggio' || p.stato === 'da_giocare' ? '' : `Gol ${g.golCasa}-${g.golOspite}${inc.primo ? ` · 1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : ''}${sqCome(p) && inc.fase === 'finita' ? ` · ${esc(squadraDi(p, latoVincente(p)).nome)}: ${sqCome(p)}` : inc.fase === 'finita' ? ' · finito' : inc.fase === 'intervallo' ? ' · intervallo' : ''}`;
-  const testo = p.stato === 'giocata' && st.step !== 3 ? 'Vedi l’incontro' : !pronto ? 'Sorteggio e formazioni' : p.stato === 'da_giocare' ? 'Formazioni pronte ✓' : 'Apri tabellone';
-  return `${nota ? `<p class="nota-inc">${nota}</p>` : ''}<button type="button" class="btn largo ${pronto && p.stato !== 'in_corso' ? '' : 'verde'}" data-act="incontro" data-id="${esc(p.id)}">${testo}</button>`;
+  const nota = !inc ? '' : sqTavolino(inc) ? `${esc(squadraDi(p, sqTavolino(inc)).nome)} assente, a tavolino` : p.stato === 'da_giocare' ? '' : `Gol ${g.golCasa}-${g.golOspite}${sqCome(p) && inc.fase === 'finita' ? ` · ${esc(squadraDi(p, latoVincente(p)).nome)}: ${sqCome(p)}` : ''}`;
+  const testo = !vivo() || p.stato === 'giocata' ? '' : p.stato === 'in_corso' ? 'Apri tabellone' : pronto ? 'Formazioni pronte ✓' : 'Sorteggio e formazioni';
+  return `${nota ? `<p class="nota-inc">${nota}</p>` : ''}${testo ? `<button type="button" class="btn largo ${pronto && p.stato !== 'in_corso' ? '' : 'verde'}" data-act="incontro" data-id="${esc(p.id)}">${testo}</button>` : ''}`;
+}
+/* Scheda dei risultati: una riga per partita, con i gol delle due squadre. I nomi dei giocatori sono facoltativi */
+function htmlSchedaSq(p) {
+  const inc = incontroDi(p), S = { casa: squadraDi(p, 'casa'), ospite: squadraDi(p, 'ospite') }, g = sqPunti(inc), id = esc(p.id), vince = latoVincente(p), tav = sqTavolino(inc);
+  const ko = p.fase !== 'gironi', pari = ko && g.casa === g.ospite && !vince, spareggiato = ko && (inc.oro || isInt(p.rigoriCasa));
+  const b = (act, testo, extra = '') => `<button type="button" class="btn piccolo" data-act="${act}" data-id="${id}" ${extra}>${testo}</button>`;
+  const lato = (s, i, l) => {
+    const v = l === 'casa' ? s.golCasa : s.golOspite, w = l === 'casa' ? s.golOspite : s.golCasa, gioc = sqInCampo(inc, i, l), chi = sqManca(s, l) ? 'Assente' : gioc ? esc(sqNomeG(S[l], gioc)) : '';
+    const t = (d, testo, cls) => `<button type="button" class="${cls}" data-act="qGol" data-id="${id}" data-n="${i}" data-lato="${l}" data-d="${d}" aria-label="${d > 0 ? 'Aggiungi' : 'Togli'} un gol a ${esc(S[l].nome)}, partita ${i + 1}" ${d < 0 && !v ? 'disabled' : ''}>${testo}</button>`;
+    return `<div class="q-lato ${v > w ? 'su' : ''}">${chi ? `<span class="q-chi">${chi}</span>` : ''}<div class="q-gol">${s.assente ? `<b>${v}</b>` : `${t(-1, '−', '')}<b>${v}</b>${t(1, '+', 'piu')}`}</div></div>`;
+  };
+  return `<div class="scheda-sq ${pari ? 'pari-ko' : ''}" id="scheda-${id}">
+    <div class="q-info"><span>${esc(etichettaPartita(p))}</span><span>${luogo(p.tavolo)}</span></div>
+    <div class="q-testa"><b class="${vince === 'casa' ? 'vince' : ''}">${esc(S.casa.nome)}</b><div class="q-ris">${sqDi(p) ? g.casa : p.golCasa ?? 0}<i>-</i>${sqDi(p) ? g.ospite : p.golOspite ?? 0}</div><b class="${vince === 'ospite' ? 'vince' : ''}">${esc(S.ospite.nome)}</b></div>
+    ${tav ? `<p class="nota-inc">${esc(S[tav].nome)} assente: vittoria a tavolino di ${esc(S[sqAltro(tav)].nome)}.</p>` : `<div class="q-righe">${inc.singole.map((s, i) => `<div class="q-riga">${lato(s, i, 'casa')}<span class="q-n">${i + 1}</span>${lato(s, i, 'ospite')}</div>`).join('')}</div>`}
+    ${pari ? `<div class="q-pari"><span class="rigori-lbl">Parità anche nella differenza reti: chi vince?</span><div>${b('incOro', `Supplementare: ${esc(S.casa.nome)}`, 'data-lato="casa"')}${b('incOro', `Supplementare: ${esc(S.ospite.nome)}`, 'data-lato="ospite"')}${b('incRigori', 'Tiri piazzati')}</div></div>` : ''}
+    <div class="q-piede">${sqCome(p) ? `<span class="muted">Passa ${esc(S[vince].nome)}, ${sqCome(p)}</span>` : ''}${spareggiato ? b('incTogliSpareggio', 'Correggi lo spareggio') : ''}${vivo() && p.stato === 'in_corso' ? b('incontro', 'Apri tabellone') : ''}${tav ? '' : b('qNomi', 'Nomi dei giocatori')}${b('qAssenze', 'Assenze')}</div>
+  </div>`;
+}
+function golScheda(id, i, lato, d) {
+  const m = byId(id), s = m && incontroDi(m).singole[i], k = lato === 'casa' ? 'golCasa' : 'golOspite'; if (!s || s.assente || s[k] + d < 0) return;
+  cambiaIncontro((x, p) => { x.singole[i][k] += d; if (p.stato === 'da_giocare') p.stato = 'in_corso'; }, 4000, id);
+  try { navigator.vibrate && navigator.vibrate(15); } catch { }
+}
+async function nomiIncontro(id) {
+  let bozza = null;
+  for (;;) {
+    const m = byId(id); if (!m) return;
+    const inc = incontroDi(m), S = { casa: squadraDi(m, 'casa'), ospite: squadraDi(m, 'ospite') }, lati = ['casa', 'ospite'];
+    const scelta = (s, i, l) => sqManca(s, l) ? '<span class="muted">Assente</span>' : `<select name="${l}${i}" aria-label="Partita ${i + 1}, ${esc(S[l].nome)}"><option value="">—</option>${(S[l].convocati || []).map(c => `<option value="${esc(c.id)}" ${(bozza ? bozza[l + i] : s[l]) === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`;
+    const leggi = w => Object.fromEntries($$('select', w).map(x => [x.name, x.value]));
+    const r = await dialogo({
+      titolo: 'Nomi dei giocatori', larga: true,
+      corpo: `<div class="q-nomi"><i></i>${lati.map(l => `<b>${esc(S[l].nome)}</b>`).join('')}${inc.singole.map((s, i) => `<span>${i + 1}</span>${lati.map(l => `<label class="campo">${scelta(s, i, l)}</label>`).join('')}`).join('')}</div>`,
+      bottoni: [{ t: 'Annulla', v: null, cls: 'ghost' }, ...lati.map(l => ({ t: `+ ${esc(S[l].nome)}`, v: w => ({ aggiungi: l, val: leggi(w) }) })), {
+        t: 'Salva', cls: 'verde', v: w => ({ val: leggi(w) }),
+        verifica: w => { const v = leggi(w), doppio = lati.find(l => { const x = Object.keys(v).filter(k => k.startsWith(l) && v[k]).map(k => v[k]); return new Set(x).size < x.length; }); return doppio ? `${S[doppio].nome}: lo stesso giocatore è in due partite` : null; }
+      }]
+    });
+    if (!r) return;
+    if (r.aggiungi) { bozza = r.val; await aggiungiConvocati(S[r.aggiungi].id); continue; }
+    cambiaIncontro(k => k.singole.forEach((s, i) => lati.forEach(l => {
+      const v = r.val[l + i]; if (v === undefined || (v || null) === s[l]) return;
+      s[l] = v || null; k.cambi = k.cambi.filter(c => !(c.partita === i + 1 && c.lato === l));
+    })), 0, id); return;
+  }
+}
+async function assenzeIncontro(id) {
+  const m = byId(id); if (!m) return;
+  const n = sqN(doc.meta), nome = l => esc(squadraDi(m, l).nome);
+  const r = await scegliTra('Assenze', [...['casa', 'ospite'].map(l => ({ id: 'tutta:' + l, nome: `${squadraDi(m, l).nome} non si è presentata` })), ...['casa', 'ospite'].map(l => ({ id: 'uno:' + l, nome: `${squadraDi(m, l).nome} gioca in ${n - 1}` })), { id: 'niente', nome: 'Nessuna assenza' }], { nota: `Chi non si presenta perde 0-5 ogni partita. Chi gioca in ${n - 1} perde 0-5 la partita ${n}.` });
+  if (!r || !r.id) return;
+  const [tipo, l] = r.id.split(':');
+  cambiaIncontro((k, x) => {
+    if (tipo === 'tutta') { segnaTavolino(x, l); return; }
+    k.singole.forEach(s => { if (s.assente) { delete s.assente; s.golCasa = s.golOspite = 0; } });
+    if (k.fase === 'finita' && x.stato !== 'giocata') k.fase = 'primo';
+    if (tipo === 'uno') k.singole[n - 1].assente = l;
+    x.incontro = sqNorm(k);
+  }, 0, id);
+}
+// Il tabellone segue il timer: primo tempo, intervallo, secondo tempo. Il parziale si fissa alla fine del primo
+function fasiDalTempo() {
+  const t = st.timer, f = faseCorrente(); if (!f || t.turno !== st.turno || !vivo()) return;
+  const m = partiteTurno(st.turno).find(p => giocabile(p) && p.stato === 'in_corso'), k = m && sqDi(m);
+  if (!k || k.fase === 'sorteggio' || k.fase === 'finita') return;
+  const partito = t.running || (t.rest != null && t.rest < f.sec * 1000);
+  const fase = tempoUnico(m) ? 'primo' : t.finito ? 'secondo' : f.tipo === 'intervallo' ? 'intervallo' : f.n === 1 ? 'primo' : partito ? 'secondo' : 'intervallo';
+  if (fase === k.fase) return;
+  if (k.fase === 'primo') { const p = sqPunti(k); k.primo = { casa: p.casa, ospite: p.ospite }; }
+  if (fase === 'primo') k.primo = null;
+  k.fase = fase; touch(m.id); segnaModifica(0);
 }
 // Prima di cominciare ogni squadra deve avere abbastanza convocati: se mancano si aggiungono qui
 async function apriIncontro(id) {
   const ridotte = new Set(); let assente = null; // squadre che giocano con un giocatore in meno, squadra che non si è presentata
   for (;;) {
     const m = byId(id); if (!m || !giocabile(m) || !squadre()) return;
-    if (sqDi(m)?.sorteggio || (sqDi(m) && sqCompleto(m.incontro))) break;
+    if (sqDi(m) && (m.incontro.sorteggio || m.incontro.fase !== 'sorteggio' || sqCompleto(m.incontro))) break;
+    if (sqDi(m) && sqConGol(m.incontro)) { cambiaIncontro(k => { k.fase = 'primo'; }, 0, id); break; }
     const n = sqN(doc.meta), lato = ['casa', 'ospite'].find(l => !ridotte.has(l) && (squadraDi(m, l).convocati || []).length < n), corta = lato && squadraDi(m, lato);
     if (!corta) {
       if (!sqDi(m) && m.stato !== 'da_giocare' && (m.golCasa || m.golOspite) && !await conferma('C’è già un risultato', `Il risultato ${m.golCasa}-${m.golOspite} è stato segnato a mano: con il tabellone si riparte da 0-0.`, 'Apri il tabellone')) return;
       break;
     }
     const c = (corta.convocati || []).length;
-    const r = await dialogo({ titolo: 'Convocati insufficienti', corpo: `<p style="margin:0"><b>${esc(corta.nome)}</b> ha ${c} convocat${c === 1 ? 'o' : 'i'} su ${n}. Aggiungi chi manca${c === n - 1 ? `, oppure la squadra gioca in ${c}: schiera per prima e perde l’ultima partita 0-5` : ''}.</p>`, bottoni: [{ t: 'Annulla', v: false, cls: 'ghost' }, { t: 'Squadra assente', v: 'assente' }, ...(c === n - 1 ? [{ t: `Gioca in ${c}`, v: 'ridotta' }] : []), { t: 'Aggiungi giocatori', v: true, cls: 'verde' }] });
+    const r = await dialogo({ titolo: 'Convocati insufficienti', corpo: `<p style="margin:0"><b>${esc(corta.nome)}</b> ha ${c} convocat${c === 1 ? 'o' : 'i'} su ${n}. Aggiungi chi manca${c === n - 1 ? `, oppure la squadra gioca in ${c}: schiera per prima e perde l’ultima partita 0-5` : ''}.</p>`, bottoni: [{ t: 'Annulla', v: false, cls: 'ghost' }, { t: 'Senza nomi', v: 'senza' }, { t: 'Squadra assente', v: 'assente' }, ...(c === n - 1 ? [{ t: `Gioca in ${c}`, v: 'ridotta' }] : []), { t: 'Aggiungi giocatori', v: true, cls: 'verde' }] });
     if (r === 'assente') { assente = lato; break; }
+    if (r === 'senza') { cambiaIncontro(k => { k.fase = 'primo'; }, 0, id); break; }
     if (r === 'ridotta') { ridotte.add(lato); continue; }
     if (!r || !await aggiungiConvocati(corta.id)) return;
   }
@@ -2039,9 +2096,9 @@ async function apriIncontro(id) {
     }
     sqRiporta(m); touch(m.id); segnaModifica(0);
   }
-  incAperto = id; st.tabellone = id; salvaStato(); sqPoppins();
+  incAperto = id; st.tabellone = id; if (byId(id).turno === st.turno) st.vivo = st.turno; salvaStato();
   if (!(history.state && history.state.incontro)) history.pushState({ incontro: 1 }, '');
-  disegnaIncontro();
+  fasiDalTempo(); disegnaIncontro();
 }
 // Vittoria a tavolino: la squadra assente perde tutte le partite 0-5
 function segnaTavolino(m, lato) { const k = sqNuovo(m, sqN(doc.meta)); k.singole.forEach(s => { s.assente = lato; }); k.fase = 'finita'; m.incontro = sqNorm(k); }
@@ -2052,17 +2109,17 @@ async function squadraAssente() {
   cambiaIncontro((k, x) => segnaTavolino(x, r.id), 0);
 }
 // Parità in eliminazione, dopo la differenza reti: primo gol nel supplementare, poi tiri piazzati tra due giocatori
-function golOro(lato) { cambiaIncontro((k, x) => { k.oro = lato; delete k.tiratori; delete x.rigoriCasa; delete x.rigoriOspite; }, 0); }
-function togliSpareggio() { cambiaIncontro((k, x) => { delete k.oro; delete k.tiratori; delete x.rigoriCasa; delete x.rigoriOspite; }, 0); }
-async function tiriPiazzati() {
-  const id = incAperto, m = byId(id), inc = m && sqDi(m); if (!inc || soloLettura(m)) return;
-  const campo = l => { const s = squadraDi(m, l), v = inc.singole.map((x, i) => sqManca(x, l) ? null : sqInCampo(inc, i, l)).filter(Boolean);
-    return `<div class="griglia-2"><label class="campo"><span>${esc(s.nome)}: chi tira</span><select name="t-${l}">${v.map(g => `<option value="${esc(g)}">${esc(sqNomeG(s, g))}</option>`).join('')}</select></label><label class="campo"><span>Gol segnati</span><input type="number" inputmode="numeric" min="0" name="g-${l}" value=""></label></div>`; };
-  const val = (w, k) => $(`[name="${k}"]`, w).value, num = (w, l) => parseInt(val(w, 'g-' + l), 10);
+function golOro(lato, id = incAperto) { cambiaIncontro((k, x) => { k.oro = lato; delete k.tiratori; delete x.rigoriCasa; delete x.rigoriOspite; }, 0, id); }
+function togliSpareggio(id = incAperto) { cambiaIncontro((k, x) => { delete k.oro; delete k.tiratori; delete x.rigoriCasa; delete x.rigoriOspite; }, 0, id); }
+async function tiriPiazzati(id = incAperto) {
+  const m = byId(id), inc = m && incontroDi(m); if (!inc || soloLettura(m)) return;
+  const campo = l => { const s = squadraDi(m, l), v = inc.singole.map((x, i) => sqManca(x, l) ? null : sqInCampo(inc, i, l)).filter(Boolean), gol = testo => `<label class="campo"><span>${testo}</span><input type="number" inputmode="numeric" min="0" name="g-${l}" value=""></label>`;
+    return !v.length ? gol(`${esc(s.nome)}: gol segnati`) : `<div class="griglia-2"><label class="campo"><span>${esc(s.nome)}: chi tira</span><select name="t-${l}">${v.map(g => `<option value="${esc(g)}">${esc(sqNomeG(s, g))}</option>`).join('')}</select></label>${gol('Gol segnati')}</div>`; };
+  const val = (w, k) => ($(`[name="${k}"]`, w) || {}).value, num = (w, l) => parseInt(val(w, 'g-' + l), 10);
   const r = await dialogo({ titolo: 'Tiri piazzati', corpo: `<p class="muted" style="margin:0">Un giocatore per squadra, scelto dal capitano tra quelli in campo.</p>${campo('casa')}${campo('ospite')}`,
     bottoni: [{ t: 'Annulla', v: null, cls: 'ghost' }, { t: 'Salva', cls: 'verde', verifica: w => !(num(w, 'casa') >= 0) || !(num(w, 'ospite') >= 0) ? 'Scrivi i gol di tutti e due' : num(w, 'casa') === num(w, 'ospite') ? 'Ci vuole un vincitore' : null, v: w => ({ casa: num(w, 'casa'), ospite: num(w, 'ospite'), tiratori: { casa: val(w, 't-casa'), ospite: val(w, 't-ospite') } }) }] });
-  if (!r || incAperto !== id) return;
-  cambiaIncontro((k, x) => { delete k.oro; k.tiratori = r.tiratori; x.rigoriCasa = r.casa; x.rigoriOspite = r.ospite; }, 0);
+  if (!r || !byId(id)) return;
+  cambiaIncontro((k, x) => { delete k.oro; if (r.tiratori.casa && r.tiratori.ospite) k.tiratori = r.tiratori; else delete k.tiratori; x.rigoriCasa = r.casa; x.rigoriOspite = r.ospite; }, 0, id);
 }
 async function aggiungiConvocati(pid) {
   const s = pmap.get(pid)?.p; if (!s) return false;
@@ -2085,10 +2142,11 @@ addEventListener('popstate', () => {
   if ($('.modale')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); history.pushState({ incontro: 1 }, ''); return; }
   togliIncontro();
 });
-function cambiaIncontro(fn, ritardo = 2500) {
-  const m = byId(incAperto); if (!m || soloLettura(m)) return;
+function cambiaIncontro(fn, ritardo = 2500, id = incAperto) {
+  const m = byId(id); if (!m || soloLettura(m)) return;
   m.incontro = incontroDi(m); fn(m.incontro, m); sqRiporta(m); touch(m.id);
   segnaModifica(ritardo); disegnaIncontro();
+  const c = st.step === 3 && $(`#scheda-${CSS.escape(id)}`); if (c) c.outerHTML = htmlSchedaSq(m);
 }
 function tempoIncontro() {
   const o = $('#sq-tempo'); if (!o || !incAperto) return;
@@ -2098,27 +2156,28 @@ function tempoIncontro() {
 }
 function htmlIncontro(m) {
   const inc = incontroDi(m), S = { casa: squadraDi(m, 'casa'), ospite: squadraDi(m, 'ospite') }, p = sqPunti(inc), f = inc.fase;
-  const avviata = m.stato !== 'da_giocare', leggi = soloLettura(m), gioca = (f === 'primo' || f === 'secondo') && avviata && !leggi;
+  const avviata = m.stato !== 'da_giocare', leggi = soloLettura(m), gioca = f !== 'sorteggio' && f !== 'finita' && avviata && !leggi;
+  const T = st.timer, F = faseCorrente(), mio = gioca && F && T.turno === m.turno, scorre = mio && T.running && F.tipo === 'tempo', aMeta = mio && !T.running && !T.finito && F.tipo === 'tempo' && T.rest != null && T.rest < F.sec * 1000;
   const pr = f === 'sorteggio' ? sqProssima(inc) : null, fatte = sqFatte(inc), ultima = !leggi && (f === 'sorteggio' || f === 'primo') && !sqConGol(inc) && fatte ? sqOrdine(inc)[fatte - 1] : null;
   const riserve = l => (S[l].convocati || []).length > inc.n;
   const tasto = (act, testo, cls = '', extra = '') => `<button type="button" class="btn ${cls}" data-act="${act}" ${extra}>${testo}</button>`;
   const cta = (act, testo, extra = '') => `<button type="button" class="sq-cta" data-act="${act}" ${extra}>${testo}</button>`;
-  const squadra = l => `<div class="sq-sq">${S[l].logo ? `<img src="${esc(S[l].logo)}" alt="">` : ''}<b>${esc(S[l].nome)}</b><i style="background:${sqColore(S[l])}"></i>${riserve(l) && f !== 'sorteggio' ? `<small>Cambi ${sqCambi(inc, l).length}/2</small>` : ''}</div>`;
+  const squadra = l => `<div class="sq-sq">${S[l].logo ? `<img src="${esc(S[l].logo)}" alt="">` : ''}<b>${esc(S[l].nome)}</b><i style="background:${sqColore(S[l])}"></i>${riserve(l) && sqCompleto(inc) && f !== 'sorteggio' ? `<small>Cambi ${sqCambi(inc, l).length}/2</small>` : ''}</div>`;
   const primo = inc.primo ? `1° tempo ${inc.primo.casa}-${inc.primo.ospite}` : '';
   const pariKo = m.fase !== 'gironi' && p.casa === p.ospite, vince = latoVincente(m), spareggio = f === 'finita' && avviata && pariKo && !vince, tav = sqTavolino(inc);
   const regole = sqCorta(inc) && p.golCasa !== p.golOspite ? `<b>${esc(S[sqCorta(inc)].nome)}</b> ha giocato con un giocatore in meno e non può passare per differenza reti.` : '<b>Parità anche nella differenza reti.</b>';
   const statoTxt = !inc.sorteggio && f === 'sorteggio' ? '<b>Chi ha vinto il sorteggio?</b>'
     : pr ? `Tocca a <b>${esc(S[pr.lato].nome)}</b>`
     : tav ? `<b>${esc(S[tav].nome)} assente.</b> Vittoria a tavolino di ${esc(S[sqAltro(tav)].nome)}.`
-    : !avviata ? '<b>Formazioni pronte.</b> I gol si segnano dopo l’avvio del turno.'
+    : !avviata ? (sqCompleto(inc) ? '<b>Formazioni pronte.</b>' : '<b>Si gioca senza i nomi dei giocatori.</b>')
     : spareggio ? `${regole}<br>Supplementare su tutti i tavoli: vince chi segna il primo gol.`
-    : f === 'primo' ? (tempoUnico(m) ? 'Tempo unico' : 'Primo tempo') : f === 'intervallo' ? `Intervallo · ${primo}${riserve('casa') || riserve('ospite') ? `<br>Per un cambio tocca il giocatore che esce, al massimo 2 per squadra${inc.sorteggio ? `. Decide per prima <b>${esc(S[inc.sorteggio].nome)}</b>` : ''}` : ''}`
+    : f === 'primo' ? (tempoUnico(m) ? 'Tempo unico' : 'Primo tempo') : f === 'intervallo' ? `Intervallo · ${primo}${sqCompleto(inc) && (riserve('casa') || riserve('ospite')) ? `<br>Per un cambio tocca il giocatore che esce, al massimo 2 per squadra${inc.sorteggio ? `. Decide per prima <b>${esc(S[inc.sorteggio].nome)}</b>` : ''}` : ''}`
     : f === 'secondo' ? `Secondo tempo${primo ? ' · ' + primo : ''}` : `Partita finita${primo ? ' · ' + primo : ''}${pariKo && vince ? `<br>Passa <b>${esc(S[vince].nome)}</b>, ${sqCome(m)}` : ''}`;
   const nome = (i, l) => {
     const id = sqInCampo(inc, i, l), tit = inc.singole[i][l], attivo = pr && pr.i === i && pr.lato === l;
     if (inc.singole[i].assente) return `<div class="sq-nome vuoto">${sqManca(inc.singole[i], l) ? 'Assente' : id ? esc(sqNomeG(S[l], id)) : 'A tavolino'}</div>`;
-    const dentro = id ? esc(sqNomeG(S[l], id)) + (id !== tit ? `<small>per ${esc(sqNomeG(S[l], tit))}</small>` : '') : attivo ? 'Scegli' : '—';
-    const act = attivo && !leggi ? 'incScegli' : ultima && ultima.i === i && ultima.lato === l ? 'incCambiaScelta' : f === 'intervallo' && !leggi && riserve(l) ? 'incCambio' : '';
+    const dentro = id ? esc(sqNomeG(S[l], id)) + (id !== tit ? `<small>per ${esc(sqNomeG(S[l], tit))}</small>` : '') : attivo ? 'Scegli' : f === 'sorteggio' ? '—' : `Giocatore ${i + 1}`;
+    const act = attivo && !leggi ? 'incScegli' : ultima && ultima.i === i && ultima.lato === l ? 'incCambiaScelta' : f === 'intervallo' && !leggi && id && riserve(l) ? 'incCambio' : '';
     const cls = `sq-nome ${id ? '' : 'vuoto'} ${attivo ? 'attivo' : ''}`;
     return act ? `<button type="button" class="${cls}" data-act="${act}" data-n="${i}" data-lato="${l}">${dentro}</button>` : `<div class="${cls}">${dentro}</div>`;
   };
@@ -2127,20 +2186,21 @@ function htmlIncontro(m) {
     const s = inc.singole[i], v = l === 'casa' ? s.golCasa : s.golOspite, w = l === 'casa' ? s.golOspite : s.golCasa, su = v > w ? 'su' : '', chi = esc(sqNomeG(S[l], sqInCampo(inc, i, l)));
     return gioca && !s.assente ? `<div class="sq-g ${su}"><button type="button" data-act="incGol" data-n="${i}" data-lato="${l}" data-d="-1" aria-label="Togli un gol a ${chi}" ${v ? '' : 'disabled'}>−</button><span>${v}</span><button type="button" class="piu" data-act="incGol" data-n="${i}" data-lato="${l}" data-d="1" aria-label="Aggiungi un gol a ${chi}">+</button></div>` : `<div class="sq-g solo ${su}"><span>${v}</span></div>`;
   };
-  const piede = leggi ? cta('incScheda', 'Vedi la scheda')
+  const tempo = !mio || T.finito ? cta('incConcludi', 'Fine partita')
+    : T.running && F.tipo === 'intervallo' ? cta('incRiparti', 'Inizia il 2° tempo')
+    : `<button type="button" class="sq-cta ${T.running ? 'pausa' : ''}" data-act="timerVia">${T.running ? (inConto() ? 'Annulla' : 'Pausa') : (aMeta ? 'Riprendi il ' : F.tipo === 'intervallo' ? 'Avvia l’' : 'Avvia il ') + esc(F.label.toLowerCase())}</button>`;
+  const piede = leggi ? cta('incChiudi', 'Chiudi')
     : f === 'sorteggio' && !inc.sorteggio ? cta('incSorteggio', esc(S.casa.nome), 'data-lato="casa"') + cta('incSorteggio', esc(S.ospite.nome), 'data-lato="ospite"')
     : pr ? cta('incScegli', `Scegli ${pr.avversario ? 'l’avversario' : 'il giocatore'} · partita ${pr.i + 1}`)
-    : !avviata ? cta('incChiudi', 'Torna agli incontri')
+    : !avviata ? cta('avviaTurno', 'Avvia la partita')
     : spareggio ? cta('incOro', `Primo gol: ${esc(S.casa.nome)}`, 'data-lato="casa"') + cta('incOro', `Primo gol: ${esc(S.ospite.nome)}`, 'data-lato="ospite"')
-    : f === 'primo' && !tempoUnico(m) ? cta('incFase', 'Fine primo tempo', 'data-f="intervallo"') : f === 'intervallo' ? cta('incFase', 'Inizia secondo tempo', 'data-f="secondo"')
-    : f === 'finita' ? cta('incConcludi', 'Concludi e salva') : cta('incFase', 'Fine partita', 'data-f="finita"');
+    : f === 'finita' ? cta('incConcludi', 'Concludi e salva') : tempo;
   const altro = leggi ? '' : (inc.sorteggio && f === 'sorteggio' && !fatte && !sqCorta(inc) ? tasto('incRisorteggia', 'Cambia sorteggio') : '')
-    + (f === 'sorteggio' && !fatte ? tasto('incTavolino', 'Squadra assente') : '') + (spareggio ? tasto('incRigori', 'Nessun gol: tiri piazzati') : '')
+    + (f === 'sorteggio' && !fatte ? tasto('incFase', 'Senza nomi', '', 'data-f="primo"') + tasto('incTavolino', 'Squadra assente') : '') + (spareggio ? tasto('incRigori', 'Nessun gol: tiri piazzati') : '')
     + (f === 'finita' && pariKo && (inc.oro || isInt(m.rigoriCasa)) ? tasto('incTogliSpareggio', 'Correggi lo spareggio') : '')
-    + (f === 'intervallo' && !inc.cambi.length ? tasto('incFase', 'Torna al primo tempo', '', 'data-f="primo"') : '')
-    + (f === 'finita' && !spareggio ? tasto('incScheda', 'Vedi la scheda') : '') + (f === 'finita' && !tav ? tasto('incFase', 'Correggi i gol', '', `data-f="${tempoUnico(m) ? 'primo' : 'secondo'}"`) : '')
-    + (avviata && f !== 'finita' && f !== 'sorteggio' ? tasto('incConcludi', 'Concludi e salva') : '') + (inc.sorteggio || sqCompleto(inc) ? tasto('incAzzera', 'Azzera', 'rosso') : '');
-  return `<div class="sq-sx"><div class="sq-testa"><div class="sq-barra"><button type="button" class="btn" data-act="incChiudi" aria-label="Torna indietro">←</button><span>Incontro ${m.tavolo} · ${esc(etichettaPartita(m))}</span><output id="sq-tempo"></output></div>
+    + (aMeta ? tasto('timerSalta', `Chiudi il ${esc(F.label.toLowerCase())}`, '', 'data-d="1"') : '') + (f === 'finita' && !tav ? tasto('incFase', 'Correggi i gol', '', `data-f="${tempoUnico(m) ? 'primo' : 'secondo'}"`) : '')
+    + (mio && !scorre && !T.finito ? tasto('incConcludi', 'Termina la partita') : '') + (!scorre && (inc.sorteggio || f !== 'sorteggio') ? tasto('incAzzera', 'Azzera', 'rosso') : '');
+  return `<div class="sq-sx"><div class="sq-testa"><div class="sq-barra"><button type="button" class="btn" data-act="incChiudi" aria-label="Torna indietro">←</button><span>${esc(etichettaPartita(m))} · ${luogo(m.tavolo).toLowerCase()}</span><output id="sq-tempo"></output></div>
     <div class="sq-punti">${squadra('casa')}<div class="sq-ris"><b>${p.casa} - ${p.ospite}</b><small>Gol ${p.golCasa}-${p.golOspite}</small></div>${squadra('ospite')}</div><p class="sq-stato" aria-live="polite">${statoTxt}</p></div>
     ${altro ? `<div class="sq-altro">${altro}</div>` : ''}<div class="sq-piede">${piede}</div></div>
     <div class="sq-partite">${inc.singole.map((_, i) => `<div class="sq-p ${f === 'sorteggio' || !avviata ? 'solo-nomi' : ''}"><span class="sq-n" aria-label="Partita ${i + 1}">${i + 1}</span>${nome(i, 'casa')}${nome(i, 'ospite')}${gol(i, 'casa')}${gol(i, 'ospite')}</div>`).join('')}</div>`;
@@ -2190,30 +2250,17 @@ async function cambioGiocatore(i, lato) {
   cambiaIncontro(k => { if (r === 'togli') k.cambi = k.cambi.filter(c => !(c.partita === gia.partita && c.lato === gia.lato && c.entra === gia.entra)); else k.cambi.push({ partita: i + 1, lato, esce, entra: r.id }); });
 }
 function golIncontro(i, lato, d) {
-  const m = byId(incAperto), inc = m && sqDi(m); if (!inc || m.stato === 'da_giocare' || (inc.fase !== 'primo' && inc.fase !== 'secondo')) return;
+  const m = byId(incAperto), inc = m && sqDi(m); if (!inc || m.stato === 'da_giocare' || inc.fase === 'sorteggio' || inc.fase === 'finita') return;
   const k = lato === 'casa' ? 'golCasa' : 'golOspite'; if (inc.singole[i][k] + d < 0) return;
-  cambiaIncontro(x => { x.singole[i][k] += d; }, 4000);
+  // Un gol corretto durante l'intervallo appartiene al primo tempo
+  cambiaIncontro(x => { x.singole[i][k] += d; if (x.fase === 'intervallo') { const p = sqPunti(x); x.primo = { casa: p.casa, ospite: p.ospite }; } }, 4000);
   try { navigator.vibrate && navigator.vibrate(15); } catch { }
 }
-function faseIncontro(f) {
-  const id = incAperto;
-  cambiaIncontro(k => {
-    if (f === 'intervallo') { const p = sqPunti(k); k.primo = { casa: p.casa, ospite: p.ospite }; }
-    if (f === 'primo' && !k.cambi.length) k.primo = null;
-    k.fase = f;
-  }, 0);
-  const m = byId(id); if (f === 'finita' && (m.fase === 'gironi' || latoVincente(m))) mostraScheda(id);
-}
-async function mostraScheda(id) {
-  const m = byId(id); if (!m || !sqDi(m)) return;
-  const A = squadraDi(m, 'casa'), B = squadraDi(m, 'ospite'), cv = await sqScheda(m, A, B);
-  const r = await dialogo({ titolo: 'Scheda partita', corpo: `<img class="sq-scheda" src="${cv.toDataURL('image/png')}" alt="Scheda ${esc(A.nome)} contro ${esc(B.nome)}">`, bottoni: [{ t: 'Chiudi', v: null, cls: 'ghost' }, { t: 'Salva immagine', v: true, cls: 'verde' }] });
-  if (!r) return;
-  try { if (await sqSalvaScheda(m, A, B) === 'scaricata') toast('Immagine salvata nei download'); } catch { toast('Immagine non salvata', 'err'); }
-}
+function faseIncontro(f) { cambiaIncontro(k => { k.fase = f; }, 0); fasiDalTempo(); disegnaIncontro(); }
+function riparti() { if (!tempoInCorso()) { timerSalta(1); timerAvvia(); } }
 async function concludiIncontro() {
   const id = incAperto, m = byId(id), inc = m && sqDi(m); if (!inc) return;
-  if (inc.fase !== 'finita' && !await conferma('L’incontro non è finito', 'Vuoi concluderlo adesso e salvare il risultato che vedi?', 'Concludi e salva')) return;
+  if (inc.fase !== 'finita' && !(st.timer.finito && st.timer.turno === m.turno) && !await conferma('L’incontro non è finito', 'Vuoi concluderlo adesso e salvare il risultato che vedi?', 'Concludi e salva')) return;
   if (incAperto !== id) return;
   cambiaIncontro(k => { k.fase = 'finita'; }, 0);
   if (m.fase !== 'gironi' && !latoVincente(m)) { toast('Parità: serve lo spareggio', 'warn'); return; }
@@ -2224,13 +2271,7 @@ async function azzeraIncontro() {
   cambiaIncontro((k, m) => { m.incontro = sqNuovo(m, sqN(doc.meta)); delete m.rigoriCasa; delete m.rigoriOspite; }, 0);
   const m = byId(id); if (['casa', 'ospite'].some(l => (squadraDi(m, l).convocati || []).length < sqN(doc.meta))) chiudiIncontro(); // riaprendolo si richiede chi manca
 }
-// Storico: tutti gli incontri finiti, si riapre la scheda
-async function storicoIncontri() {
-  const ms = doc.partite.filter(p => sqDi(p)?.fase === 'finita').sort((a, b) => b.turno - a.turno || a.tavolo - b.tavolo);
-  if (!ms.length) { toast('Nessun incontro finito', 'warn'); return; }
-  const r = await scegliTra('Incontri giocati', ms.map(p => { const g = sqPunti(p.incontro), q = p.incontro.primo; return { id: p.id, nome: `${nomeDi(p.casaId)} ${g.casa}-${g.ospite} ${nomeDi(p.ospiteId)} · gol ${g.golCasa}-${g.golOspite}${q ? ` · 1° tempo ${q.casa}-${q.ospite}` : ''}` }; }), { nota: 'Tocca un incontro per vedere la scheda.' });
-  if (r && r.id) mostraScheda(r.id);
-}
+
 
 /* ---------- Menu, impostazioni, cloud ---------- */
 const ICONE = {
@@ -2249,7 +2290,7 @@ async function apriMenu() {
       ${st.step === 1 ? '' : voce('m-tavoli', 'tavoli', 'Vedi i tavoli del turno')}
       ${voce('m-classifiche', 'classifiche', 'Classifiche dei gironi')}
       ${voce('m-fase', 'coppa', 'Fase finale')}
-      ${squadre() ? voce('m-incontri', 'file', 'Incontri giocati') : ''}
+
       ${voce('m-qr', 'qr', 'QR per i giocatori')}
       ${voce('m-schermo', 'schermo', 'Schermo Live')}
       ${voce('m-imp', 'timer', 'Impostazioni del timer')}
@@ -2266,7 +2307,7 @@ async function apriMenu() {
 }
 function azioneMenu(k) {
   ({
-    'm-tavoli': () => vaiAlPasso(1), 'm-turno': scegliTurnoDialogo, 'm-classifiche': mostraClassifiche, 'm-incontri': storicoIncontri, 'm-fase': apriFaseFinale, 'm-sync': () => { st.sync.tentativi = 0; if (!st.daSincronizzare) { st.daSincronizzare = true; st.rev++; } syncOra(); },
+    'm-tavoli': () => vaiAlPasso(1), 'm-turno': scegliTurnoDialogo, 'm-classifiche': mostraClassifiche, 'm-fase': apriFaseFinale, 'm-sync': () => { st.sync.tentativi = 0; if (!st.daSincronizzare) { st.daSincronizzare = true; st.rev++; } syncOra(); },
     'm-cloud': aggiornaDalCloud, 'm-export': esportaJSON, 'm-qr': mostraQR, 'm-schermo': mostraSchermo, 'm-imp': impostazioni, 'm-esci': esci
   })[k]?.();
 }
@@ -2528,7 +2569,7 @@ function apriTorneo(entrante, fonte) {
   salvaLocale(fonte !== 'locale');
   $('#accesso').hidden = true; $('#app').hidden = false;
   render(); tieniAcceso();
-  if (st.tabellone) apriIncontro(st.tabellone); // si riprende dal tabellone lasciato aperto
+  if (st.tabellone && vivo() && byId(st.tabellone)?.turno === st.turno) apriIncontro(st.tabellone); // si riprende dal tabellone lasciato aperto
   if (st.daSincronizzare) pianificaSync(1200);
 }
 
@@ -2633,9 +2674,10 @@ const AZIONI = {
   gol: el => cambiaGol(el.dataset.id, el.dataset.lato, +el.dataset.d),
   rig: el => cambiaRigori(el.dataset.id, el.dataset.lato, +el.dataset.d),
   incontro: el => apriIncontro(el.dataset.id),
-  incChiudi: chiudiIncontro, incConcludi: concludiIncontro, incAzzera: azzeraIncontro, incScheda: () => mostraScheda(incAperto),
+  incChiudi: chiudiIncontro, incConcludi: concludiIncontro, incAzzera: azzeraIncontro, incRiparti: riparti,
+  qGol: el => golScheda(el.dataset.id, +el.dataset.n, el.dataset.lato, +el.dataset.d), qNomi: el => nomiIncontro(el.dataset.id), qAssenze: el => assenzeIncontro(el.dataset.id),
   incSorteggio: el => cambiaIncontro(k => { if (!sqFatte(k)) k.sorteggio = el.dataset.lato; }),
-  incOro: el => golOro(el.dataset.lato), incRigori: tiriPiazzati, incTogliSpareggio: togliSpareggio, incTavolino: squadraAssente,
+  incOro: el => golOro(el.dataset.lato, el.dataset.id), incRigori: el => tiriPiazzati(el.dataset.id), incTogliSpareggio: el => togliSpareggio(el.dataset.id), incTavolino: squadraAssente,
   incRisorteggia: () => cambiaIncontro(k => { if (!sqFatte(k)) k.sorteggio = null; }),
   incScegli: () => scegliGiocatore(false), incCambiaScelta: () => scegliGiocatore(true),
   incCambio: el => cambioGiocatore(+el.dataset.n, el.dataset.lato),
@@ -2644,11 +2686,11 @@ const AZIONI = {
   timerVia: () => {
     if (st.timer.running) { timerPausa(); return; }
     timerAvvia();
-    if (spia.acceso && st.step === 2) vaiAlPasso(3); // il tempo si vede sullo Schermo Live: si torna ai gol
+    if (golSubito() && st.step === 2) vaiAlPasso(3); // il tempo si vede sullo Schermo Live: si torna ai gol
   },
   cambiaTurno: scegliTurnoDialogo,
   timerReset: async () => { if (st.timer.running && !await conferma('Reset del tempo', `Riportare il ${faseCorrente().label.toLowerCase()} a ${fmtTimer(faseCorrente().sec * 1000)}?`, 'Reset', 'rosso')) return; timerResetFase(); },
-  timerSalta: async el => { const d = +el.dataset.d; if (st.timer.running && !await conferma('Cambia fase', d > 0 ? 'Chiudere la fase in corso e passare alla successiva?' : 'Tornare alla fase precedente?', 'Conferma')) return; timerSalta(d); },
+  timerSalta: async el => { const d = +el.dataset.d; if (tempoInCorso()) { toast('Il tempo sta scorrendo: metti in pausa per cambiare fase', 'warn'); return; } if (st.timer.running && !await conferma('Cambia fase', d > 0 ? 'Chiudere la fase in corso e passare alla successiva?' : 'Tornare alla fase precedente?', 'Conferma')) return; timerSalta(d); },
   qr: mostraQR, faseFinale: apriFaseFinale, menu: apriMenu, classifiche: mostraClassifiche,
   syncOra: () => { st.sync.tentativi = 0; syncOra(); },
   syncInfo: () => { if (st && st.daSincronizzare) { st.sync.tentativi = 0; syncOra(); } else toast(testoSync()); },

@@ -390,8 +390,8 @@ function htmlPartita(p, conGol) {
     return `<div class="lato ${l} ${v === l ? 'vince' : ''}"><span class="nome ${id ? '' : 'vuoto'}">${esc(id ? nomi.get(id) || id : nomeRif(rifDi(p, i)))}</span>${conGol && p.stato !== 'da_giocare' ? `<span class="gol">${gol ?? 0}${rig ? `<small>rig. ${r}</small>` : ''}</span>` : ''}</div>`;
   };
   const inc = doc.squadre ? sqDi(p) : null, g = inc && sqPunti(inc), n = doc.perIncontro;
-  const altro = !doc.squadre ? '' : conGol && inc && p.stato !== 'da_giocare' ? (v && sqCome(p) ? ` · ${sqCome(p)}` : ` · gol ${g.golCasa}–${g.golOspite}`) : ` · tavoli ${(p.tavolo - 1) * n + 1}–${p.tavolo * n}`;
-  return `<div class="partita"><div class="tav"><small>${doc.squadre ? 'Incontro' : 'Tavolo'}</small>${p.tavolo}</div><div class="corpo"><span class="fase">${esc(etichetta(p))}${altro}</span>${lato('casa', 0)}<span class="contro">${conGol && p.stato !== 'da_giocare' ? '–' : 'VS'}</span>${lato('ospite', 1)}</div></div>`;
+  const altro = !doc.squadre ? '' : conGol && inc && p.stato !== 'da_giocare' ? (v && sqCome(p) ? ` · ${sqCome(p)}` : ` · gol ${g.golCasa}–${g.golOspite}`) : '';
+  return `<div class="partita"><div class="tav"><small>${doc.squadre ? 'Campi' : 'Tavolo'}</small>${doc.squadre ? `${(p.tavolo - 1) * n + 1}–${p.tavolo * n}` : p.tavolo}</div><div class="corpo"><span class="fase">${esc(etichetta(p))}${altro}</span>${lato('casa', 0)}<span class="contro">${conGol && p.stato !== 'da_giocare' ? '–' : 'VS'}</span>${lato('ospite', 1)}</div></div>`;
 }
 const testa = (turno, che) => `<header class="testa"><h1>Turno ${turno}</h1><span class="che">${che}</span><span class="nome-torneo">${esc(doc.nome)}</span><span class="ora" id="ora"></span></header>`;
 function disegna() {
